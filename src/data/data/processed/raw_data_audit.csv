@@ -1,0 +1,4 @@
+Asset,Start,End,Observations,Missing,Duplicate_Dates,Missing_Months,Extreme_Values,Status,Notes
+REITs,1971-12-31,2026-09-30,658,1,0,0,0,WARN,1 missing values
+Gold,1833-01-31,2026-09-30,2325,1,0,0,0,WARN,1 missing values
+Commodities,2003-01-31,2025-06-30,270,1,0,0,0,WARN,1 missing values

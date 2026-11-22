@@ -1,0 +1,124 @@
+====================================================================================================
+SELF-DRIVING PORTFOLIO — DATA QUALITY AUDIT
+====================================================================================================
+Requested period: 1990-01-01 -> 2026-10-01
+Asset classes: 12
+
+STATUS DEFINITIONS
+----------------------------------------------------------------------------------------------------
+SUCCESS     = requested source successfully obtained
+PROXY_USED  = preferred source unavailable; explicit proxy used
+PARTIAL     = source obtained but coverage is incomplete
+FAILED      = download failed / no data
+RESTRICTED  = access denied / restricted
+INVALID     = response obtained but failed validation
+
+====================================================================================================
+OVERALL STATUS
+====================================================================================================
+SUCCESS        : 2
+PROXY_USED     : 0
+PARTIAL        : 0
+FAILED         : 23
+RESTRICTED     : 0
+INVALID        : 0
+
+====================================================================================================
+PRIMARY / ASSET-CLASS DATA
+====================================================================================================
+US_LARGE_CAP              | SUCCESS      | FRED                         | 2016-10-03 -> 2026-09-30 | obs=   2608 | missing=   3.68% | history=9.99
+US_SMALL_CAP              | FAILED       | Yahoo Finance                | None       -> None       | obs=      0 | missing=     N/A | history=nan
+US_VALUE                  | FAILED       | Yahoo Finance                | None       -> None       | obs=      0 | missing=     N/A | history=nan
+US_GROWTH                 | FAILED       | Yahoo Finance                | None       -> None       | obs=      0 | missing=     N/A | history=nan
+INTL_DEVELOPED            | FAILED       | Yahoo Finance                | None       -> None       | obs=      0 | missing=     N/A | history=nan
+EMERGING_MARKETS          | FAILED       | Yahoo Finance                | None       -> None       | obs=      0 | missing=     N/A | history=nan
+US_TREASURIES             | FAILED       | None                         | None       -> None       | obs=      0 | missing=     N/A | history=nan
+US_INVESTMENT_GRADE       | FAILED       | None                         | None       -> None       | obs=      0 | missing=     N/A | history=nan
+US_HIGH_YIELD             | FAILED       | None                         | None       -> None       | obs=      0 | missing=     N/A | history=nan
+REITS                     | FAILED       | None                         | None       -> None       | obs=      0 | missing=     N/A | history=nan
+GOLD                      | FAILED       | None                         | None       -> None       | obs=      0 | missing=     N/A | history=nan
+COMMODITIES               | FAILED       | None                         | None       -> None       | obs=      0 | missing=     N/A | history=nan
+
+====================================================================================================
+ETF DATA
+====================================================================================================
+US_LARGE_CAP              | FAILED       | SPY      | None       -> None       | obs=      0 | missing=     N/A
+US_SMALL_CAP              | FAILED       | IWM      | None       -> None       | obs=      0 | missing=     N/A
+US_VALUE                  | FAILED       | IWD      | None       -> None       | obs=      0 | missing=     N/A
+US_GROWTH                 | FAILED       | IWF      | None       -> None       | obs=      0 | missing=     N/A
+INTL_DEVELOPED            | FAILED       | EFA      | None       -> None       | obs=      0 | missing=     N/A
+EMERGING_MARKETS          | FAILED       | EEM      | None       -> None       | obs=      0 | missing=     N/A
+US_TREASURIES             | FAILED       | IEF      | None       -> None       | obs=      0 | missing=     N/A
+US_INVESTMENT_GRADE       | FAILED       | LQD      | None       -> None       | obs=      0 | missing=     N/A
+US_HIGH_YIELD             | FAILED       | HYG      | None       -> None       | obs=      0 | missing=     N/A
+REITS                     | FAILED       | VNQ      | None       -> None       | obs=      0 | missing=     N/A
+GOLD                      | FAILED       | GLD      | None       -> None       | obs=      0 | missing=     N/A
+COMMODITIES               | FAILED       | DBC      | None       -> None       | obs=      0 | missing=     N/A
+
+====================================================================================================
+PROXIES USED
+====================================================================================================
+None.
+
+====================================================================================================
+DATA REQUIRING ATTENTION
+====================================================================================================
+US_SMALL_CAP              | FAILED       | No data returned.
+US_VALUE                  | FAILED       | No data returned.
+US_GROWTH                 | FAILED       | No data returned.
+INTL_DEVELOPED            | FAILED       | No data returned.
+EMERGING_MARKETS          | FAILED       | No data returned.
+US_LARGE_CAP              | FAILED       | Empty response.
+US_SMALL_CAP              | FAILED       | Empty response.
+US_VALUE                  | FAILED       | Empty response.
+US_GROWTH                 | FAILED       | Empty response.
+INTL_DEVELOPED            | FAILED       | Empty response.
+EMERGING_MARKETS          | FAILED       | Empty response.
+US_TREASURIES             | FAILED       | Empty response.
+US_INVESTMENT_GRADE       | FAILED       | Empty response.
+US_HIGH_YIELD             | FAILED       | Empty response.
+REITS                     | FAILED       | Empty response.
+GOLD                      | FAILED       | Empty response.
+COMMODITIES               | FAILED       | Empty response.
+US_TREASURIES             | FAILED       | Configured ETF proxy unavailable.
+US_INVESTMENT_GRADE       | FAILED       | Configured ETF proxy unavailable.
+US_HIGH_YIELD             | FAILED       | Configured ETF proxy unavailable.
+REITS                     | FAILED       | Configured ETF proxy unavailable.
+GOLD                      | FAILED       | Configured ETF proxy unavailable.
+COMMODITIES               | FAILED       | Configured ETF proxy unavailable.
+
+====================================================================================================
+HISTORY CHECK — LESS THAN 10 YEARS
+====================================================================================================
+US_LARGE_CAP              | 9.99 years
+
+====================================================================================================
+FINAL ASSET-CLASS DATASET COVERAGE
+====================================================================================================
+US_LARGE_CAP              | 2016-10-03 -> 2026-09-30 | valid=   2512 | missing=     96 (3.68%) | years=9.99
+US_SMALL_CAP              | NO DATA IN FINAL DATASET
+US_VALUE                  | NO DATA IN FINAL DATASET
+US_GROWTH                 | NO DATA IN FINAL DATASET
+INTL_DEVELOPED            | NO DATA IN FINAL DATASET
+EMERGING_MARKETS          | NO DATA IN FINAL DATASET
+US_TREASURIES             | NO DATA IN FINAL DATASET
+US_INVESTMENT_GRADE       | NO DATA IN FINAL DATASET
+US_HIGH_YIELD             | NO DATA IN FINAL DATASET
+REITS                     | NO DATA IN FINAL DATASET
+GOLD                      | NO DATA IN FINAL DATASET
+COMMODITIES               | NO DATA IN FINAL DATASET
+
+====================================================================================================
+OUTPUT FILES
+====================================================================================================
+[OK]      data/processed/asset_universe.csv (0.9 KB)
+[OK]      data/processed/index_prices.csv (47.5 KB)
+[OK]      data/processed/index_returns_daily.csv (81.6 KB)
+[OK]      data/processed/index_returns_monthly.csv (3.7 KB)
+[MISSING] data/processed/etf_prices.csv
+[MISSING] data/processed/etf_returns_daily.csv
+[MISSING] data/processed/etf_returns_monthly.csv
+[OK]      data/processed/fama_french.csv (55.9 KB)
+[OK]      data/processed/asset_class_correlation.csv (0.0 KB)
+[OK]      data/audit/data_quality_report.csv (2.8 KB)
+[OK]      data/audit/data_quality_report.txt (8.3 KB)

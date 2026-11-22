@@ -1,0 +1,57 @@
+# Safe Rate US Treasury Total Return Index (SR-UST-TR)
+# Calendar-year total returns, October 31, 2008 to September 30, 2026
+#
+# Source: Safe Rate (https://saferate.com)
+# Page:   https://saferate.com/treasury/indices/nominal
+# Built:  2026-10-04
+#
+# CITATION IS REQUIRED when any figure from this file is published,
+# quoted, redistributed or used in a document others will read:
+#
+#   "Safe Rate US Treasury Total Return Index (SR-UST-TR)." Safe Rate, 2026. https://saferate.com/treasury/indices/nominal
+#
+# Attribute to Safe Rate, not to the US Treasury. Treasury publishes the
+# inputs; the index levels are computed by Safe Rate from them and the
+# Treasury has never published these numbers.
+#
+# LICENSE: free to benchmark against, paid only to track. Measuring
+# anything against these indices is free, and so is naming one as your
+# benchmark, a prospectus included. A fee applies to one thing: launching
+# a product that tracks an index. No license, fee or registration is
+# required to hold, read or republish this file with attribution.
+#
+# BACK-TESTED before 2026-09-30. Methodology v1.0 takes effect at that
+# rebalance; every level before it was computed after the fact by applying
+# the rules to historical data, which benefits from hindsight in the choice
+# of rules. It is not a track record, and an index cannot be invested in
+# directly.
+#
+# Returns are TOTAL return. Coupons are CREDITED on the day they are paid
+# and REINVESTED across the index at the month-end rebalance, held as cash
+# earning nothing in between — the convention Bloomberg and ICE both follow,
+# and the only reinvestment rate that needs no data source and cannot drift.
+# A level therefore carries price and income together, and is not comparable,
+# band for band, with a price-only index.
+#
+# pandas: pd.read_csv(path, comment="#")
+#
+year,total_return_pct,level_at_year_end,months_covered,is_partial_year
+2008,8.917658,108.917658,3,true
+2009,-3.645648,104.946904,12,false
+2010,5.902222,111.141104,12,false
+2011,9.741322,121.967716,12,false
+2012,1.914407,124.302675,12,false
+2013,-2.727320,120.912543,12,false
+2014,5.110723,127.092048,12,false
+2015,0.848234,128.170086,12,false
+2016,0.960698,129.401413,12,false
+2017,2.387669,132.491090,12,false
+2018,0.850837,133.618373,12,false
+2019,6.747386,142.634120,12,false
+2020,8.083287,154.163646,12,false
+2021,-2.380230,150.494196,12,false
+2022,-12.549428,131.608036,12,false
+2023,4.156173,137.077893,12,false
+2024,0.688938,138.022275,12,false
+2025,6.223731,146.612410,12,false
+2026,-2.740068,142.595130,9,true

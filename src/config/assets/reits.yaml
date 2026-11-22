@@ -1,0 +1,14 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: REITS_TOTAL_RETURN_PCT
+name: REITs
+group: equities_real_assets
+consistency_group: null
+methods:
+  fundamental:
+  - name: reit_dividend_growth
+  - name: equilibrium_beta
+  historical_premium: true
+  technical: true
+judge_notes: FTSE Nareit All Equity REITs total return. Current dividend yield is fetched monthly from
+  Nareit. Very fat tails (worst 1% month 1.44x normal) and correlation with stocks rises in crashes.

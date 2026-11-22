@@ -1,0 +1,14 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: COMMODITIES_RETURN_PCT
+name: Commodities
+group: real_assets
+consistency_group: null
+methods:
+  fundamental:
+  - name: commodity_collateral_plus_excess
+  historical_premium: true
+  technical: true
+judge_notes: DBC futures, total return, from 2006. Return = T-bill collateral + futures excess return;
+  the excess return was about zero to negative after 2004. Real return since 2006 ~0%. Low confidence;
+  correlation with stocks roughly doubles in crashes.

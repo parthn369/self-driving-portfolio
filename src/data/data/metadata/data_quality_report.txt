@@ -1,0 +1,103 @@
+12-ASSET RESEARCH DATA QUALITY REPORT
+============================================================
+
+Generated: 2026-10-04 10:41:01.709424
+Start date requested: 1990-01-01
+End date requested: 2026-10-04
+
+Asset: US_LARGE_CAP
+Status: SUCCESS
+Source: Fama-French
+Start: 1926-07-01 00:00:00
+End: 2026-08-01 00:00:00
+Observations: 26140
+Missing: 79.61%
+------------------------------------------------------------
+Asset: US_SMALL_CAP
+Status: SUCCESS
+Source: Fama-French
+Start: 1926-07-01 00:00:00
+End: 2026-08-01 00:00:00
+Observations: 26140
+Missing: 79.61%
+------------------------------------------------------------
+Asset: US_VALUE
+Status: SUCCESS
+Source: Fama-French
+Start: 1926-07-01 00:00:00
+End: 2026-08-01 00:00:00
+Observations: 26140
+Missing: 79.61%
+------------------------------------------------------------
+Asset: US_GROWTH
+Status: SUCCESS
+Source: Fama-French
+Start: 1926-07-01 00:00:00
+End: 2026-08-01 00:00:00
+Observations: 26140
+Missing: 79.61%
+------------------------------------------------------------
+Asset: INTL_DEVELOPED
+Status: SUCCESS
+Source: Fama-French
+Start: 1926-07-01 00:00:00
+End: 2026-08-31 00:00:00
+Observations: 125260
+Missing: 2.28%
+------------------------------------------------------------
+Asset: EMERGING_MARKETS
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------
+Asset: US_TREASURIES
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------
+Asset: US_INVESTMENT_GRADE
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------
+Asset: US_HIGH_YIELD
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------
+Asset: REITS
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------
+Asset: GOLD
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------
+Asset: COMMODITIES
+Status: FAILED
+Source: Not available
+Start: NaT
+End: NaT
+Observations: 0
+Missing: 100.00%
+------------------------------------------------------------

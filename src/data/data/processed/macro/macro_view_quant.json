@@ -1,0 +1,116 @@
+{
+  "as_of": "2026-09-30",
+  "regime": "expansion",
+  "regime_since": "2026-07-31",
+  "confidence": 0.269,
+  "confidence_label": "low",
+  "probabilities": {
+    "expansion": 0.269,
+    "late_cycle": 0.255,
+    "recession": 0.231,
+    "recovery": 0.245
+  },
+  "scores": {
+    "growth": 0.032,
+    "growth_direction": 0.018,
+    "inflation": 0.223,
+    "policy": -0.315,
+    "financial": -0.688
+  },
+  "score_meaning": {
+    "growth": "+ stronger than the trailing 10-year norm",
+    "growth_direction": "+ growth score improving over the last 6 months",
+    "inflation": "+ hotter than norm / above the 2% target",
+    "policy": "+ tighter than norm",
+    "financial": "+ more stress than norm"
+  },
+  "top_drivers": {
+    "growth": {
+      "INDUSTRIAL_PROD_YOY": 0.31,
+      "REAL_GDP_YOY": -0.13,
+      "PAYROLLS_3M_CHANGE_K": -0.06
+    },
+    "inflation": {
+      "WTI_OIL_YOY": 0.88,
+      "BREAKEVEN_10Y": 0.71,
+      "CORE_CPI_YOY": -0.47
+    },
+    "policy": {
+      "TERM_SPREAD_10Y_3M": -0.96,
+      "FED_FUNDS_12M_CHANGE": -0.53,
+      "REAL_FED_FUNDS": 0.42
+    },
+    "financial": {
+      "BAA_10Y_SPREAD": -2.0,
+      "NFCI": -0.37,
+      "VIX": -0.34
+    }
+  },
+  "headline_data": {
+    "REAL_GDP_YOY": {
+      "as_of": "2026-06-30",
+      "value": 2.192
+    },
+    "PAYROLLS_3M_CHANGE_K": {
+      "as_of": "2026-09-30",
+      "value": 50.667
+    },
+    "UNEMPLOYMENT": {
+      "as_of": "2026-09-30",
+      "value": 4.2
+    },
+    "CFNAI": {
+      "as_of": "2026-08-31",
+      "value": -0.04
+    },
+    "CORE_CPI_YOY": {
+      "as_of": "2026-09-30",
+      "value": 2.566
+    },
+    "CPI_YOY": {
+      "as_of": "2026-09-30",
+      "value": 3.717
+    },
+    "BREAKEVEN_10Y": {
+      "as_of": "2026-09-30",
+      "value": 2.36
+    },
+    "WTI_OIL_YOY": {
+      "as_of": "2026-09-30",
+      "value": 52.142
+    },
+    "FED_FUNDS": {
+      "as_of": "2026-09-30",
+      "value": 3.75
+    },
+    "TBILL_3M": {
+      "as_of": "2026-09-30",
+      "value": 3.94
+    },
+    "TREASURY_10Y": {
+      "as_of": "2026-09-30",
+      "value": 5.29
+    },
+    "TERM_SPREAD_10Y_3M": {
+      "as_of": "2026-09-30",
+      "value": 1.35
+    },
+    "NFCI": {
+      "as_of": "2026-09-30",
+      "value": -0.517
+    },
+    "VIX": {
+      "as_of": "2026-09-30",
+      "value": 16.34
+    },
+    "BAA_10Y_SPREAD": {
+      "as_of": "2026-09-30",
+      "value": 1.18
+    },
+    "HY_OAS": {
+      "as_of": "2026-09-30",
+      "value": 3.12
+    }
+  },
+  "inflation_regime_for_covariance": "normal"
+}

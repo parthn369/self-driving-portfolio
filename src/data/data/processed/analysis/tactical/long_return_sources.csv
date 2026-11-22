@@ -1,0 +1,14 @@
+,was,now,older data comes from
+US_LARGE_CAP_RETURN_PCT,Aug 1926,Feb 1871,Shiller S&P total return before Jul 1926
+US_SMALL_CAP_RETURN_PCT,Aug 1926,Aug 1926,
+US_VALUE_RETURN_PCT,Aug 1926,Aug 1926,
+US_GROWTH_RETURN_PCT,Aug 1926,Aug 1926,
+INTL_DEVELOPED_RETURN_PCT,Jul 1990,Jul 1990,
+EM_RETURN_PCT,Jul 1989,Jul 1989,
+US_TREASURY_RETURN_PCT,Nov 1991,Jan 1871,Shiller 10-year Treasury total return before Nov 1991
+US_IG_RETURN_PCT,Aug 2002,Feb 1919,Vanguard long-term IG fund (VWESX) Feb 1980 - Jul 2002; Baa-yield proxy before
+US_HY_RETURN_PCT,May 2007,Feb 1980,Vanguard high-yield fund (VWEHX) Feb 1980 - Apr 2007
+REITS_TOTAL_RETURN_PCT,Jan 1972,Jan 1972,
+GOLD_RETURN_PCT,Jan 1972,Jan 1972,World Bank monthly-average price from 1972
+COMMODITIES_RETURN_PCT,Mar 2006,Feb 1992,IMF all-commodity SPOT price index Feb 1992 - Feb 2006 (not a futures return)
+CASH_RETURN_PCT,Jul 1926,Jan 1857,

@@ -1,0 +1,13 @@
+asset,research_source,representation,frequency,return_type
+US_LARGE_CAP,Fama-French,US large-cap equity,Daily / Monthly,Total return
+US_SMALL_CAP,Fama-French,US small-cap equity,Daily / Monthly,Total return
+US_VALUE,Fama-French,US value equity,Daily / Monthly,Total return
+US_GROWTH,Fama-French,US growth equity,Daily / Monthly,Total return
+INTL_DEVELOPED,Fama-French,Developed ex-US equity,Daily / Monthly,Total return
+EMERGING_MARKETS,Fama-French,Emerging-market equity,Monthly,Total return
+US_TREASURIES,FRED,US Treasury yield-based proxy,Daily,Level / proxy
+US_INVESTMENT_GRADE,FRED,US investment-grade corporate bond proxy,Daily,Index / proxy
+US_HIGH_YIELD,FRED,US high-yield corporate bond proxy,Daily,Index / proxy
+REITS,FRED,US REIT proxy,Daily / Monthly,Index / proxy
+GOLD,FRED,Gold price,Daily,Price
+COMMODITIES,FRED,Broad commodity proxy,Daily / Monthly,Index / proxy

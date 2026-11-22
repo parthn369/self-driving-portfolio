@@ -1,0 +1,17 @@
+{
+  "period": "1970-01-31 \u2192 2026-09-30",
+  "months": 681,
+  "nber_recession_months": 85,
+  "share_of_recession_months_labeled_recession": 0.8588235294117647,
+  "share_of_recession_months_labeled_recession_or_late_cycle": 0.9764705882352941,
+  "share_of_non_recession_months_labeled_recession": 0.12919463087248323,
+  "nber_recessions": 8,
+  "nber_recessions_flagged_at_least_once": 8,
+  "regime_switches_per_year": 1.3744493392070485,
+  "regime_share": {
+    "late_cycle": 0.399,
+    "expansion": 0.267,
+    "recession": 0.22,
+    "recovery": 0.113
+  }
+}

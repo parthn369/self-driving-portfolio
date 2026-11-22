@@ -1,0 +1,15 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: US_SMALL_CAP_RETURN_PCT
+name: US Small Cap
+group: equities
+consistency_group: us_equity
+methods:
+  fundamental:
+  - name: style_relative_to_large
+  - name: equilibrium_beta
+  historical_premium: true
+  technical: true
+judge_notes: 'Fama-French small portfolios (equal mix of small value/neutral/growth). 0.92-0.95 correlated
+  with US Large: keep its expected return close to US Large; differences must be small and justified.
+  Historical small-cap premium is weak after 1980.'

@@ -1,0 +1,18 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: EM_RETURN_PCT
+name: Emerging Markets
+group: equities
+consistency_group: intl_equity
+methods:
+  fundamental:
+  - name: foreign_equity_methods
+    params:
+      key: emerging_markets
+      label: Emerging Markets
+  - name: equilibrium_beta
+  historical_premium: true
+  technical: true
+judge_notes: Ken French EM market, USD returns, since 1989. Valuation inputs (CAPE, dividend yield, region-specific
+  normal CAPE) are fetched monthly. High volatility and fat tails; historical premium is very uncertain
+  (90% range on its mean spans ~17%).

@@ -1,0 +1,47 @@
+{
+  "window": {
+    "start": "2007-05-31",
+    "end": "2026-08-31",
+    "months": 232,
+    "assets": 13
+  },
+  "baseline_method": "EWMA, 36-month half-life",
+  "baseline": {
+    "min_eigenvalue": 2.9e-05,
+    "max_eigenvalue": 0.186529,
+    "condition_number": 6479.811982,
+    "positive_definite": true
+  },
+  "sample": {
+    "min_eigenvalue": 2.6e-05,
+    "max_eigenvalue": 0.237695,
+    "condition_number": 9099.157279,
+    "positive_definite": true
+  },
+  "ledoit_wolf_shrinkage": 0.045086,
+  "shrunk": {
+    "min_eigenvalue": 2.7e-05,
+    "max_eigenvalue": 0.228728,
+    "condition_number": 8581.953022,
+    "positive_definite": true
+  },
+  "high_inflation_months": 68,
+  "recession_months": 20,
+  "min_regime_months_for_reliability": 24,
+  "risk_history_start": {
+    "GOLD_RETURN_PCT": {
+      "start": "2004-12-31",
+      "reason": "Before Dec 2004 gold is the World Bank monthly-AVERAGE price, which smooths returns (autocorrelation +0.27) and understates volatility."
+    },
+    "COMMODITIES_RETURN_PCT": {
+      "start": "2006-03-31",
+      "reason": "Investable DBC data starts Mar 2006; no clean month-end history before."
+    }
+  },
+  "return_history_start": {
+    "GOLD_RETURN_PCT": {
+      "start": "1972-01-31",
+      "reason": "The US dollar gold price was fixed until Bretton Woods ended (Aug 1971); 1972-2004 uses monthly-average prices, acceptable for a long-run mean only."
+    }
+  }
+}

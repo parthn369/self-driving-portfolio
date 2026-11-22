@@ -1,0 +1,5 @@
+asset,series_id,type,status,start,end,observations,missing_pct,error
+US_INVESTMENT_GRADE,BAMLCC0A0CMTRIV,total_return_index,SUCCESS,2023-10-03,2026-10-01,786,0.0,
+US_HIGH_YIELD,BAMLHYH0A0HYM2TRIV,total_return_index,SUCCESS,2023-10-03,2026-10-01,786,0.0,
+GOLD,GOLDAMGBD228NLBM,price,FAILED,,,0,100.0,400 Client Error: Bad Request for url: https://api.stlouisfed.org/fred/series/observations?series_id=GOLDAMGBD228NLBM&api_key=REDACTED&file_type=json&observation_start=1989-01-01&observation_end=2026-10-04&sort_order=asc
+REITS,WILLREITIND,index,FAILED,,,0,100.0,400 Client Error: Bad Request for url: https://api.stlouisfed.org/fred/series/observations?series_id=WILLREITIND&api_key=REDACTED&file_type=json&observation_start=1989-01-01&observation_end=2026-10-04&sort_order=asc

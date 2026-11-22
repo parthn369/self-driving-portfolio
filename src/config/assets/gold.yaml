@@ -1,0 +1,16 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: GOLD_RETURN_PCT
+name: Gold
+group: real_assets
+consistency_group: null
+methods:
+  fundamental:
+  - name: gold_inflation_plus
+  - name: gold_real_price_reversion
+  historical_premium: true
+  technical: true
+judge_notes: 'No cash flows, so no valuation anchor. Clean month-end data only since Dec 2004; the 2005-2026
+  period includes an unusual bull run (+20%/yr after 2021), so the historical premium likely overstates
+  the future. Low confidence for every method. Diversifier: near-zero correlation with stocks and positive
+  in stock crash months.'

@@ -1,0 +1,16 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: US_TREASURY_RETURN_PCT
+name: US Treasuries
+group: bonds
+consistency_group: null
+methods:
+  fundamental:
+  - name: treasury_yield
+    params:
+      duration: 6.0
+  historical_premium: true
+  technical: true
+judge_notes: "Intermediate Treasury index (duration ~6). Starting yield predicted 5-year returns with\
+  \ R\xB2 0.78 - trust the yield method strongly. The historical premium is distorted by the 1981-2021\
+  \ fall in rates."

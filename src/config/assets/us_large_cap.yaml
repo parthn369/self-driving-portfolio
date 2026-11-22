@@ -1,0 +1,15 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: US_LARGE_CAP_RETURN_PCT
+name: US Large Cap
+group: equities
+consistency_group: us_equity
+methods:
+  fundamental:
+  - name: us_large_methods
+  historical_premium: true
+  technical: true
+judge_notes: Anchor of the US equity cluster. Valuation methods use Shiller CAPE/dividend data, which
+  is stale (2024) unless market_inputs.yaml is filled; treat them with that in mind. CAPE ~35 vs a normal
+  ~27 implies below-history returns. The 11-13% historical premium reflects 1926-2026 multiple expansion
+  that is unlikely to repeat from today's valuation.

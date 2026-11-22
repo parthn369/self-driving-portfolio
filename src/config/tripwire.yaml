@@ -1,0 +1,27 @@
+# Tripwire thresholds for the AI-led judge (cma/tripwire.py).
+# "gap" = |AI estimate - backtest blend| divided by the half-width of the asset's
+# 90% backtest forecast interval. 0.25 = a quarter of the way to the edge of the range.
+amber_gap: 0.25          # gap at or above this -> amber
+red_gap: 0.50            # gap at or above this -> red (challenge round)
+amber_abs: 0.01          # absolute move from the blend (1 pp) -> amber
+red_abs: 0.03            # absolute move of 3 pp or more -> red, however wide the range is
+                         # (gold's range is so wide that a 7 pp jump was only 0.49 of it)
+envelope_tol: 0.0025     # amber if the estimate is more than 0.25 pp outside the range the
+                         # BOUNDED judge could have reached (each weight within ±0.15)
+# Tuned 2026-10-19 after the first real run: 7 of 8 ambers fired only because a method
+# weight moved more than 0.15, with the forecast moving < 1 pp. Weight shifts alone are
+# now an info note, not a flag; flags are about what the forecast does.
+info_weight_shift: 0.15  # weight moved further than this -> info note (no flag)
+systematic_shift: 0.10   # cross-asset check: a method's weight moved the same way in at least
+systematic_share: 0.80   # this share of the assets that use it (min 5 assets), by this much on
+                         # average -> "systematic tilt" warning in the memo
+red_low_timing_excess: 0.25   # weight on a method with little timing skill (|corr| < low_timing_corr)
+low_timing_corr: 0.20         # more than this above its backtest weight -> red
+# Challenge round
+new_information_categories:   # reasons a backtest cannot know about; only these can keep a red estimate
+  - regime_break
+  - policy_change
+  - structural_shift
+  - valuation_outside_backtest_range
+min_evidence_chars: 40        # the evidence must be specific: at least this long and cite a number
+upheld_interval_widen: 1.5    # an upheld red estimate gets a 1.5x wider 90% range and "low" confidence

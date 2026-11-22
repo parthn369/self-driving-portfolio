@@ -1,0 +1,51 @@
+# Current market inputs for the fundamental methods.
+#
+# These are now FETCHED automatically by src/cma/fetch_market_inputs.ipynb into
+# market_inputs_fetched.yaml (with source, date and status for every number).
+# Values here are MANUAL OVERRIDES: leave a field null to use the fetched value;
+# set a number (and its as_of / source) only to override it. A manual value always wins.
+#
+# All yields in PERCENT (1.5 = 1.5%). CAPE is a ratio.
+
+us_large_cap:
+  cape: null
+  dividend_yield_pct: null
+  as_of: null
+  source: null
+
+intl_developed:              # proxy: Siblis "Global ex-U.S." CAPE; iShares EFA yield + fee
+  cape: null
+  dividend_yield_pct: null
+  cape_normal: null          # region's own normal CAPE (fetched: from 10 years of P/E history)
+  as_of: null
+  source: null
+
+emerging_markets:            # Siblis "Emerging markets" CAPE; iShares EEM yield + fee
+  cape: null
+  dividend_yield_pct: null
+  cape_normal: null
+  as_of: null
+  source: null
+
+reits:                       # FTSE Nareit All Equity REITs
+  dividend_yield_pct: null
+  as_of: null
+  source: null
+
+# Assumptions used by the fundamental methods (documented, change if you disagree)
+assumptions:
+  ig_expected_credit_loss_pct: 0.20     # rating-agency long-run IG default ~0.1-0.2%/yr x ~60% loss,
+                                        # plus a small allowance for downgrade (fallen-angel) costs
+  hy_expected_credit_loss_pct: 2.50     # rating-agency long-run speculative-grade default ~4%/yr
+                                        # x (1 - ~40% recovery) (e.g. Moody's annual default studies)
+  intl_eps_dilution_pct: 1.00           # per-share earnings grow slower than GDP because companies
+  em_eps_dilution_pct: 2.00             # issue new shares (Bernstein & Arnott 2003: ~2% globally;
+                                        # lower for developed markets with buybacks)
+  treasury_term_premium_pct: 0.50       # FALLBACK only: the live value is the Fed's Kim-Wright estimate
+                                        # (fetched); history (1926+) gives ~1.65%
+  cape_reversion_share: 0.50            # share of the gap to "normal" CAPE closed over the horizon
+  cape_normal_window_months: 360        # "normal" US CAPE = median of the last 30 years
+                                        # (the backtest chose 30y over all-history and 20y)
+  gold_real_return_pct: 0.50            # gold roughly keeps pace with inflation long run
+  commodity_excess_return_pct: 0.00     # FALLBACK only: calibration measures inflation + real spot + roll
+  style_premium_shrink: 0.50            # FALLBACK only: calibration measures it per style

@@ -1,0 +1,336 @@
+{
+  "as_of": "2026-09-30",
+  "horizon_years": 10,
+  "judge": "judged by nvidia/nemotron-3.5-super-vl:free, bounded judge, one call per asset (12/13 succeeded)",
+  "rule_adjustments": [
+    "US_VALUE_RETURN_PCT: 7.87% moved to 6.54% (within 1% of US_LARGE_CAP_RETURN_PCT)"
+  ],
+  "macro_regime": "expansion",
+  "inputs": {
+    "expected_inflation": 0.0236,
+    "expected_cash": 0.04217,
+    "us_cape": 40.54,
+    "us_valuation_as_of": "2026-10-16",
+    "us_valuation_stale": false,
+    "missing_inputs": [],
+    "term_premium": 0.01073,
+    "term_premium_source": "Fed Kim-Wright (fetched)",
+    "intl_real_eps_growth": 0.0029400000000000003,
+    "em_real_eps_growth": 0.0216
+  },
+  "calibration_generated": "2026-10-19",
+  "covariance": {
+    "params": {
+      "w_recent_vol": 0.25,
+      "w_recent_corr": 0.5,
+      "max_inflation_tilt": 0.5,
+      "regime_vol_weight": 0.25,
+      "long_run_vol_start": "1973-01-31"
+    },
+    "recession_probability": 0.231,
+    "inflation_score": 0.223,
+    "inflation_tilt_weight": 0.1115,
+    "min_eigenvalue": 7.23238600923388e-05
+  },
+  "ips_check": {
+    "benchmark_expected_return": 0.060096607069871744,
+    "benchmark_real_return": 0.03565514563293459,
+    "benchmark_volatility": 0.1048828310768601,
+    "real_return_target": [
+      0.03,
+      0.04
+    ],
+    "volatility_band": [
+      0.08,
+      0.12
+    ],
+    "benchmark_meets_return_target": true,
+    "benchmark_within_vol_band": true
+  },
+  "assets": {
+    "CASH_RETURN_PCT": {
+      "expected_return": 0.0408404,
+      "expected_return_arithmetic": 0.04087990278064126,
+      "expected_real_return": 0.016842907385697492,
+      "volatility": 0.008888507258394523,
+      "confidence": "medium",
+      "auto_blend": 0.040564785,
+      "range_min": 0.0394,
+      "range_max": 0.04217,
+      "technical_tilt": 0.0,
+      "interval_90_low": 0.007580400000000001,
+      "interval_90_high": 0.07766039999999999,
+      "interval_width": 0.07007999999999999,
+      "judge_confidence": "medium",
+      "rationale": "Both methods are yield-based, which the evidence favors for cash because starting yields predict bond returns well (R\u00b2 0.78), so all weight remains on these two. The curve-implied estimate (4.22%) exceeds today's T-bill (3.94%), indicating the curve is not pricing the current rate to persist and supporting the asset note that curve-implied cash is the better guide when the curve slopes upward; I shift a moderate amount of weight from current_tbill to curve_implied_cash and make no macro-regime shift because regime did not reliably predict returns.",
+      "method_weights": {
+        "current_tbill": 0.48,
+        "curve_implied_cash": 0.52
+      },
+      "interval_source": "backtest errors of cash (1946-01-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.00"
+    },
+    "COMMODITIES_RETURN_PCT": {
+      "expected_return": 0.049102607901446944,
+      "expected_return_arithmetic": 0.06641558387036112,
+      "expected_real_return": 0.024914622803289266,
+      "volatility": 0.18608049854250805,
+      "confidence": "medium",
+      "auto_blend": 0.05017943985920992,
+      "range_min": 0.04634,
+      "range_max": 0.05351887971841984,
+      "technical_tilt": 0.00025,
+      "interval_90_low": -0.035332708796577995,
+      "interval_90_high": 0.1385597981843868,
+      "interval_width": 0.17389250698096478,
+      "judge_confidence": "low",
+      "rationale": "Since 2006 commodities have delivered about zero real return with futures excess returns near or below zero, so the historical premium's wide \u00b18.1% uncertainty range warrants a reduced weight. The collateral-plus-excess method instead builds from current T-bill collateral, expected inflation, measured spot change, and observed roll yield, making it the more relevant forward-looking estimate for this asset.",
+      "method_weights": {
+        "collateral_plus_excess": 0.65,
+        "historical_premium": 0.35
+      },
+      "interval_source": "bootstrap (DBC 2006-26), scaled to 90%"
+    },
+    "EM_RETURN_PCT": {
+      "expected_return": 0.07034348528528557,
+      "expected_return_arithmetic": 0.09819246214880756,
+      "expected_real_return": 0.045665773041505986,
+      "volatility": 0.23600413921591284,
+      "confidence": "low",
+      "auto_blend": 0.0722221848909701,
+      "range_min": 0.046994368924836785,
+      "range_max": 0.10739809497933561,
+      "technical_tilt": 8.333333333333333e-05,
+      "interval_90_low": -0.04973262624917518,
+      "interval_90_high": 0.15758759709249168,
+      "interval_width": 0.20732022334166686,
+      "judge_confidence": "medium",
+      "rationale": "CAPE-based earnings yield receives the largest weight because valuation methods deserve real weight for 10-year equity returns and its estimate is clustered with the dividend-growth model, while the historical premium is cut sharply because its 10.74% estimate is far from the valuation methods and EM long-run returns are highly uncertain with past valuation gains unlikely to repeat. The inverse Gordon and equilibrium beta weights stay close to their backtested calibrations as dividend-growth and beta anchors, and no weight is shifted for the low-confidence expansion regime since macro regime does not reliably predict returns.",
+      "method_weights": {
+        "inverse_gordon": 0.21,
+        "cape_earnings_yield": 0.4,
+        "equilibrium_beta": 0.275,
+        "historical_premium": 0.115
+      },
+      "interval_source": "backtest errors of us_equity (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.68"
+    },
+    "GOLD_RETURN_PCT": {
+      "expected_return": 0.0021707175135071426,
+      "expected_return_arithmetic": 0.017315294608060548,
+      "expected_real_return": -0.020935211495206163,
+      "volatility": 0.17403779528914634,
+      "confidence": "medium",
+      "auto_blend": -0.005340481820289994,
+      "range_min": -0.12814,
+      "range_max": 0.08315055453913,
+      "technical_tilt": 8.333333333333333e-05,
+      "interval_90_low": -0.08637765196755713,
+      "interval_90_high": 0.06650760974485385,
+      "interval_width": 0.15288526171241099,
+      "judge_confidence": "low",
+      "rationale": "Gold has no cash flows or valuation anchor, so the inflation-plus-real equilibrium method is the most reliable anchor and receives the largest weight. The historical premium is reduced because the post-2004 bull run\u2014especially the +20%/yr run after 2021\u2014likely overstates future returns, and real-price reversion is reduced because its -12.81% estimate is a strong outlier resting on only about three independent historical periods.",
+      "method_weights": {
+        "inflation_plus_real": 0.48,
+        "real_price_reversion": 0.26,
+        "historical_premium": 0.26
+      },
+      "interval_source": "backtest errors of gold (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.24"
+    },
+    "INTL_DEVELOPED_RETURN_PCT": {
+      "expected_return": 0.06500944967466334,
+      "expected_return_arithmetic": 0.07935336364962851,
+      "expected_real_return": 0.04045471832225811,
+      "volatility": 0.16937481498124318,
+      "confidence": "medium",
+      "auto_blend": 0.0649870904908471,
+      "range_min": 0.047092642834028225,
+      "range_max": 0.07992766622256742,
+      "technical_tilt": 0.00025,
+      "interval_90_low": -0.021166450639567694,
+      "interval_90_high": 0.12762256885402423,
+      "interval_width": 0.1487890194935919,
+      "judge_confidence": "medium",
+      "rationale": "International developed ex-US is historically cheaper than the US, so valuation-based methods (cape_earnings_yield and inverse_gordon) deserve elevated weight for the 10-year horizon, while the weak 1990\u20132026 local history and uncertain long-run premium argue for a small historical_premium weight. With valuation inputs available, equilibrium_beta remains a useful anchor but is reduced slightly, and the low-confidence expansion macro regime is not used to reweight per the evidence.",
+      "method_weights": {
+        "inverse_gordon": 0.246,
+        "cape_earnings_yield": 0.452,
+        "equilibrium_beta": 0.227,
+        "historical_premium": 0.075
+      },
+      "interval_source": "backtest errors of us_equity (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.21"
+    },
+    "REITS_TOTAL_RETURN_PCT": {
+      "expected_return": 0.06991496542818239,
+      "expected_return_arithmetic": 0.08675393922442276,
+      "expected_real_return": 0.04524713308732142,
+      "volatility": 0.18351552411848093,
+      "confidence": "medium",
+      "auto_blend": 0.06991496542818239,
+      "range_min": 0.047581307545714595,
+      "range_max": 0.10650415096562393,
+      "technical_tilt": -8.333333333333333e-05,
+      "interval_90_low": -0.023455560256521138,
+      "interval_90_high": 0.13775550821587956,
+      "interval_width": 0.1612110684724007,
+      "judge_confidence": "low",
+      "rationale": "Judge call failed (nvidia/nemotron-3.5-super-vl:free ran out of output tokens (raise max_tokens)); confidence-weighted blend used.",
+      "method_weights": null,
+      "interval_source": "backtest errors of us_equity (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.31"
+    },
+    "US_GROWTH_RETURN_PCT": {
+      "expected_return": 0.047647770725065014,
+      "expected_return_arithmetic": 0.06684779915942848,
+      "expected_real_return": 0.023493328180016704,
+      "volatility": 0.19595932452610396,
+      "confidence": "medium",
+      "auto_blend": 0.05866662364222777,
+      "range_min": 0.03458139597324324,
+      "range_max": 0.10816859802295209,
+      "technical_tilt": 0.00025,
+      "interval_90_low": -0.018267682825740525,
+      "interval_90_high": 0.16101643198668186,
+      "interval_width": 0.1792841148124224,
+      "judge_confidence": "medium",
+      "rationale": "US Growth is typically the richly valued US segment, so the valuation-linked relative_to_us_large method earns the maximum upward adjustment while historical_premium is cut sharply because its 10.82% estimate diverges from the other two and embeds past equity valuation gains unlikely to repeat from high starting valuations. The expansion regime is not a reliable return signal, so equilibrium_beta is left at its calibrated weight as a stable beta anchor.",
+      "method_weights": {
+        "relative_to_us_large": 0.596,
+        "equilibrium_beta": 0.285,
+        "historical_premium": 0.119
+      },
+      "interval_source": "backtest errors of us_growth (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.14"
+    },
+    "US_HY_RETURN_PCT": {
+      "expected_return": 0.061059433603775665,
+      "expected_return_arithmetic": 0.06490362014122056,
+      "expected_real_return": 0.03659577335265296,
+      "volatility": 0.08768336829119754,
+      "confidence": "high",
+      "auto_blend": 0.064128016668065,
+      "range_min": 0.0564,
+      "range_max": 0.07705313505887035,
+      "technical_tilt": -0.00025,
+      "interval_90_low": 0.04608416268773826,
+      "interval_90_high": 0.0919749690270987,
+      "interval_width": 0.04589080633936044,
+      "judge_confidence": "medium",
+      "rationale": "Starting yields and option-adjusted spreads predict high-yield returns well, so the two yield-based methods receive most of the weight, while the tight ~3.1% OAS leaves little room for losses to be smaller than expected. The historical premium sits far above the ~5.65% yield-based estimates and is uncertain over only 19 years, so it is cut to the floor; the low-confidence macro regime is not used to shift weights per the evidence.",
+      "method_weights": {
+        "yield_minus_credit_loss": 0.383,
+        "treasury_plus_spread_minus_loss": 0.383,
+        "historical_premium": 0.234
+      },
+      "interval_source": "backtest errors of credit_hy (1980-02-29 to 1997-04-30, n_eff 1.7) x vol ratio 1.19"
+    },
+    "US_IG_RETURN_PCT": {
+      "expected_return": 0.06108299011631703,
+      "expected_return_arithmetic": 0.06293766144114449,
+      "expected_real_return": 0.03661878674903951,
+      "volatility": 0.060904372992872255,
+      "confidence": "high",
+      "auto_blend": 0.06298350046493466,
+      "range_min": 0.0581,
+      "range_max": 0.07141245881798763,
+      "technical_tilt": -0.00025,
+      "interval_90_low": 0.05739662064782557,
+      "interval_90_high": 0.08106073433265781,
+      "interval_width": 0.02366411368483224,
+      "judge_confidence": "high",
+      "rationale": "Starting yields predict investment-grade bond returns well (R\u00b2 0.78), and the two yield-based estimates agree almost exactly at about 5.8%, so they deserve most of the weight even though tight OAS offers little cushion if credit weakens. The historical premium is higher at 7.1% but rests on uncertain long-run averages that include past spread gains unlikely to repeat from current tight spreads, so it is cut below its calibrated weight; the low-confidence expansion regime does not reliably predict returns and therefore shifts nothing.",
+      "method_weights": {
+        "yield_minus_credit_loss": 0.38,
+        "treasury_plus_spread_minus_loss": 0.38,
+        "historical_premium": 0.24
+      },
+      "interval_source": "backtest errors of credit_ig (1980-02-29 to 1997-04-30, n_eff 1.7) x vol ratio 0.66"
+    },
+    "US_LARGE_CAP_RETURN_PCT": {
+      "expected_return": 0.052216370900767195,
+      "expected_return_arithmetic": 0.06537169586882083,
+      "expected_real_return": 0.027956595252801142,
+      "volatility": 0.16220557923853068,
+      "confidence": "medium",
+      "auto_blend": 0.06321707873506095,
+      "range_min": 0.04015376875619636,
+      "range_max": 0.12216152062314989,
+      "technical_tilt": 0.00025,
+      "interval_90_low": -0.03031190715768968,
+      "interval_90_high": 0.11217922467890476,
+      "interval_width": 0.14249113183659445,
+      "judge_confidence": "medium",
+      "rationale": "With CAPE around 35 versus a normal of 27, valuation methods are far from normal and deserve added weight, so I raise inverse_gordon, cape_earnings_yield, and cape_regression modestly while cutting historical_premium to its floor because its 12.2% estimate embeds 1926\u20132026 multiple expansion unlikely to repeat and it conflicts with all valuation signals. The low-confidence expansion regime does not justify a macro-based reweighting since regime has not reliably predicted next-year returns.",
+      "method_weights": {
+        "inverse_gordon": 0.272,
+        "cape_earnings_yield": 0.448,
+        "cape_regression": 0.232,
+        "historical_premium": 0.048
+      },
+      "interval_source": "backtest errors of us_equity (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.15"
+    },
+    "US_SMALL_CAP_RETURN_PCT": {
+      "expected_return": 0.0644441859607446,
+      "expected_return_arithmetic": 0.08679417471749849,
+      "expected_real_return": 0.03990248726137602,
+      "volatility": 0.21142369193992377,
+      "confidence": "low",
+      "auto_blend": 0.07578498963243491,
+      "range_min": 0.04965672203788261,
+      "range_max": 0.13183831156404646,
+      "technical_tilt": 0.00025,
+      "interval_90_low": -0.03381332093685331,
+      "interval_90_high": 0.172951409082843,
+      "interval_width": 0.2067647300196963,
+      "judge_confidence": "medium",
+      "rationale": "Historical premium is cut to 0.15 because its 13.18% estimate sharply disagrees with the ~5% from the other two methods and the post-1980 small-cap premium is weak, so the 1926\u20132026 average is an unreliable anchor. The weight shifts to relative_to_us_large (0.45) to keep the small-cap return close to US Large as required, with equilibrium_beta (0.40) retained as a sensible beta-based anchor.",
+      "method_weights": {
+        "relative_to_us_large": 0.45,
+        "equilibrium_beta": 0.4,
+        "historical_premium": 0.15
+      },
+      "interval_source": "backtest errors of us_small_cap (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.16"
+    },
+    "US_TREASURY_RETURN_PCT": {
+      "expected_return": 0.054355461071213196,
+      "expected_return_arithmetic": 0.05557575747070418,
+      "expected_real_return": 0.03004636681439332,
+      "volatility": 0.04940235620880825,
+      "confidence": "high",
+      "auto_blend": 0.05525206738677977,
+      "range_min": 0.0513,
+      "range_max": 0.059563652678032986,
+      "technical_tilt": -0.00025,
+      "interval_90_low": 0.03289344943741779,
+      "interval_90_high": 0.06823644479507332,
+      "interval_width": 0.03534299535765553,
+      "judge_confidence": "high",
+      "rationale": "Starting yield is the dominant predictor of intermediate Treasury returns (R\u00b2 0.78), so yield_to_maturity receives most of the weight, while the historical premium is downweighted because the 1981\u20132021 rate decline flattered past bond returns and is unlikely to repeat. The low-confidence macro regime does not justify reweighting, and the two estimates are close enough that no method needs to be excluded for disagreement.",
+      "method_weights": {
+        "yield_to_maturity": 0.6,
+        "historical_premium": 0.4
+      },
+      "interval_source": "backtest errors of treasury (1946-06-30 to 1997-04-30, n_eff 5.1) x vol ratio 0.81"
+    },
+    "US_VALUE_RETURN_PCT": {
+      "expected_return": 0.0654163709007672,
+      "expected_return_arithmetic": 0.08449400960717356,
+      "expected_real_return": 0.0408522576209136,
+      "volatility": 0.19533375901981898,
+      "confidence": "medium",
+      "auto_blend": 0.09091155667502097,
+      "range_min": 0.049655808418648834,
+      "range_max": 0.1457357606531111,
+      "technical_tilt": 0.00025,
+      "interval_90_low": -0.03472826441936906,
+      "interval_90_high": 0.1266987294109875,
+      "interval_width": 0.16142699383035658,
+      "judge_confidence": "medium",
+      "rationale": "Starting from the backtested weights, historical_premium is reduced by the full 0.15 because its 14.57% estimate sharply disagrees with the other methods and the long equity record includes valuation gains unlikely to repeat, consistent with the weaker post-2007 value premium. relative_to_us_large is increased because the asset notes instruct to keep close to US Large and this method builds directly from the US Large fundamental estimate, while equilibrium_beta receives a modest increase as a sensible anchor.",
+      "method_weights": {
+        "relative_to_us_large": 0.437,
+        "equilibrium_beta": 0.364,
+        "historical_premium": 0.199
+      },
+      "interval_source": "backtest errors of us_value (1946-07-31 to 1997-04-30, n_eff 5.1) x vol ratio 1.20"
+    }
+  },
+  "judge_mode": "bounded",
+  "cross_asset_notes": null
+}

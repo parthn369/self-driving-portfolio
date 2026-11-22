@@ -1,0 +1,13 @@
+asset,source,representation,frequency,return_type
+US_LARGE_CAP,Ken French 2x3,Big portfolios average,Monthly,Research return
+US_SMALL_CAP,Ken French 2x3,Small portfolios average,Monthly,Research return
+US_VALUE,Ken French 2x3,Value portfolios average,Monthly,Research return
+US_GROWTH,Ken French 2x3,Growth portfolios average,Monthly,Research return
+INTL_DEVELOPED,Ken French 2x3,Developed 2x3 average,Monthly,Research return
+EMERGING_MARKETS,Ken French EM 5-factor,Value-weighted EM market,Monthly,Total market return
+US_TREASURIES,Safe Rate,SR-UST-TR,Monthly,Total return
+US_INVESTMENT_GRADE,FRED / ICE BofA,US Corporate Total Return Index,Daily,Total return index
+US_HIGH_YIELD,FRED / ICE BofA,US High Yield Total Return Index,Daily,Total return index
+REITS,Nareit,All Equity REIT Total Return,Monthly,Total return
+GOLD,World Bank / DataHub,Gold price,Monthly,Price return
+COMMODITIES,FRED / IMF,Global All Commodities Price Index,Monthly,Price return

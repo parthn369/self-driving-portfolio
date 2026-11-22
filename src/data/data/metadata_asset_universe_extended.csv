@@ -1,0 +1,14 @@
+asset,source,representation,frequency,return_type
+US_LARGE_CAP,Ken French 2x3,Big portfolios average,Monthly,Research return
+US_SMALL_CAP,Ken French 2x3,Small portfolios average,Monthly,Research return
+US_VALUE,Ken French 2x3,Value portfolios average,Monthly,Research return
+US_GROWTH,Ken French 2x3,Growth portfolios average,Monthly,Research return
+INTL_DEVELOPED,Ken French 5-factor,Developed ex US market (Mkt-RF + RF),Monthly,Total market return
+EMERGING_MARKETS,Ken French EM 5-factor,Value-weighted EM market,Monthly,Total market return
+US_TREASURIES,Safe Rate + VFITX backfill,SR-UST-TR; Vanguard Intermediate-Term Treasury fund before 2008-10,Monthly,Total return (spliced)
+US_INVESTMENT_GRADE,FRED / ICE BofA + LQD backfill,ICE BofA US Corporate TR; iShares LQD adj. close before ICE start,Daily,Total return index (spliced)
+US_HIGH_YIELD,FRED / ICE BofA + HYG backfill,ICE BofA US High Yield TR; iShares HYG adj. close before ICE start,Daily,Total return index (spliced)
+REITS,Nareit,All Equity REIT Total Return,Monthly,Total return
+GOLD,GLD + World Bank backfill,SPDR Gold Shares ETF month-end (from 2004-12); World Bank monthly-average price before,Monthly,Price return (spliced)
+COMMODITIES,DBC,"Invesco DBC futures ETF (total return), from 2006-03; no backfill",Monthly,Total return
+CASH,Ken French (RF),1-month US T-bill return,Monthly,Total return

@@ -1,0 +1,19 @@
+# OS / editor clutter
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.env
+
+# Old pipeline notebooks that held a hard-coded API key (superseded by src/data/download_final.ipynb)
+src/data/download.ipynb
+src/data/Phase1_data_pipeline_cleaned.ipynb
+src/data/Phase1_data_pipeline_final_v2.ipynb
+src/data/Phase1_data_pipeline_final_rebuilt.ipynb
+src/data/Untitled.ipynb
+
+# Third-party paper PDF (copyrighted)
+ssrn-2803585.pdf
+
+# Dry-run test outputs
+**/*_dryrun*

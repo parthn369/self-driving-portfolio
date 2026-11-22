@@ -1,0 +1,228 @@
+{
+  "as_of": "2026-09-30",
+  "regime": "expansion",
+  "confidence": "low",
+  "probabilities": {
+    "expansion": 0.269,
+    "late_cycle": 0.255,
+    "recession": 0.231,
+    "recovery": 0.245
+  },
+  "scores": {
+    "growth": 0.032,
+    "growth_direction": 0.018,
+    "inflation": 0.223,
+    "policy": -0.315,
+    "financial": -0.688
+  },
+  "inflation_regime_for_covariance": "normal",
+  "review_note": "reviewed by nvidia/nemotron-3-super-120b-a12b:free (hosted, openrouter, 3123 in / 2885 out tokens)",
+  "assessment": {
+    "regime": "expansion",
+    "agrees_with_quant_regime": true,
+    "override_reason": "",
+    "confidence": "low",
+    "growth_view": "Growth is slightly above the 10\u2011year average (+0.03) and improving modestly (+0.02), driven by solid industrial production but offset by weak real GDP and payrolls.",
+    "inflation_view": "Inflation is hotter than norm (+0.22), chiefly due to elevated oil prices and breakeven inflation, while core CPI remains a touch below average.",
+    "policy_view": "Policy is looser than norm (\u22120.32), reflecting a declining federal funds rate over the past year and a narrow term spread, despite modestly positive real rates.",
+    "financial_conditions_view": "Financial conditions are easier than norm (\u22120.69), with low BAA spreads, subdued NFCI and VIX indicating limited market stress.",
+    "asset_implications": [
+      {
+        "asset_group": "us_equities",
+        "tilt": "neutral",
+        "reason": "Modest growth improvement is offset by inflation pressures and uncertain policy outlook."
+      },
+      {
+        "asset_group": "international_equities",
+        "tilt": "neutral",
+        "reason": "Similar domestic drivers plus currency exposure keep the outlook balanced."
+      },
+      {
+        "asset_group": "treasuries",
+        "tilt": "positive",
+        "reason": "High starting yields (10\u2011year ~5.3%) boost expected long\u2011term returns."
+      },
+      {
+        "asset_group": "investment_grade",
+        "tilt": "positive",
+        "reason": "Yields are attractive and spreads are low, with easy financial conditions supporting prices."
+      },
+      {
+        "asset_group": "high_yield",
+        "tilt": "neutral",
+        "reason": "Yields offer income but credit risk remains moderate; easy financial conditions provide some support."
+      },
+      {
+        "asset_group": "reits",
+        "tilt": "neutral",
+        "reason": "Higher rates pressure valuations, while inflation\u2011linked rents offer a partial offset."
+      },
+      {
+        "asset_group": "gold",
+        "tilt": "neutral",
+        "reason": "Inflation heat supports gold, but higher real rates act as a headwind."
+      },
+      {
+        "asset_group": "commodities",
+        "tilt": "positive",
+        "reason": "Hot inflation and strong oil prices lift commodity price prospects."
+      },
+      {
+        "asset_group": "cash",
+        "tilt": "neutral",
+        "reason": "Yields slightly exceed inflation, giving a modest real return but limited opportunity cost versus bonds."
+      },
+      {
+        "asset_group": "gold",
+        "tilt": "neutral",
+        "reason": "Inflation heat supports gold, but higher real rates act as a headwind."
+      }
+    ],
+    "key_risks": [
+      "Inflation remains persistently high, forcing a policy tightening that could derail growth.",
+      "Growth stalls or contracts, shifting the economy toward recession.",
+      "Financial stress re\u2011emerges, widening spreads and raising volatility.",
+      "Geopolitical shocks spike oil prices, altering inflation and growth dynamics."
+    ],
+    "what_would_change_the_view": [
+      "Growth direction turns clearly negative (e.g., growth_direction < -0.10).",
+      "Policy score moves into positive territory indicating tighter policy.",
+      "Financial conditions score rises above zero signaling increased stress.",
+      "Inflation score drops substantially (e.g., inflation < 0.0) indicating disinflation."
+    ],
+    "summary": "The economy shows modestly positive growth with improving momentum, but inflation is running hot while policy remains loose and financial conditions are easy. This mix supports an expansion regime, though confidence is low because the probabilities are close across regimes. Over a 10\u2011year horizon, high starting yields make Treasuries and investment\u2011grade bonds attractive, while commodities benefit from inflation pressure; equities and most other assets are best kept neutral given offsetting forces."
+  },
+  "quant": {
+    "as_of": "2026-09-30",
+    "regime": "expansion",
+    "regime_since": "2026-07-31",
+    "confidence": 0.269,
+    "confidence_label": "low",
+    "probabilities": {
+      "expansion": 0.269,
+      "late_cycle": 0.255,
+      "recession": 0.231,
+      "recovery": 0.245
+    },
+    "scores": {
+      "growth": 0.032,
+      "growth_direction": 0.018,
+      "inflation": 0.223,
+      "policy": -0.315,
+      "financial": -0.688
+    },
+    "score_meaning": {
+      "growth": "+ stronger than the trailing 10-year norm",
+      "growth_direction": "+ growth score improving over the last 6 months",
+      "inflation": "+ hotter than norm / above the 2% target",
+      "policy": "+ tighter than norm",
+      "financial": "+ more stress than norm"
+    },
+    "top_drivers": {
+      "growth": {
+        "INDUSTRIAL_PROD_YOY": 0.31,
+        "REAL_GDP_YOY": -0.13,
+        "PAYROLLS_3M_CHANGE_K": -0.06
+      },
+      "inflation": {
+        "WTI_OIL_YOY": 0.88,
+        "BREAKEVEN_10Y": 0.71,
+        "CORE_CPI_YOY": -0.47
+      },
+      "policy": {
+        "TERM_SPREAD_10Y_3M": -0.96,
+        "FED_FUNDS_12M_CHANGE": -0.53,
+        "REAL_FED_FUNDS": 0.42
+      },
+      "financial": {
+        "BAA_10Y_SPREAD": -2.0,
+        "NFCI": -0.37,
+        "VIX": -0.34
+      }
+    },
+    "headline_data": {
+      "REAL_GDP_YOY": {
+        "as_of": "2026-06-30",
+        "value": 2.192
+      },
+      "PAYROLLS_3M_CHANGE_K": {
+        "as_of": "2026-09-30",
+        "value": 50.667
+      },
+      "UNEMPLOYMENT": {
+        "as_of": "2026-09-30",
+        "value": 4.2
+      },
+      "CFNAI": {
+        "as_of": "2026-08-31",
+        "value": -0.04
+      },
+      "CORE_CPI_YOY": {
+        "as_of": "2026-09-30",
+        "value": 2.566
+      },
+      "CPI_YOY": {
+        "as_of": "2026-09-30",
+        "value": 3.717
+      },
+      "BREAKEVEN_10Y": {
+        "as_of": "2026-09-30",
+        "value": 2.36
+      },
+      "WTI_OIL_YOY": {
+        "as_of": "2026-09-30",
+        "value": 52.142
+      },
+      "FED_FUNDS": {
+        "as_of": "2026-09-30",
+        "value": 3.75
+      },
+      "TBILL_3M": {
+        "as_of": "2026-09-30",
+        "value": 3.94
+      },
+      "TREASURY_10Y": {
+        "as_of": "2026-09-30",
+        "value": 5.29
+      },
+      "TERM_SPREAD_10Y_3M": {
+        "as_of": "2026-09-30",
+        "value": 1.35
+      },
+      "NFCI": {
+        "as_of": "2026-09-30",
+        "value": -0.517
+      },
+      "VIX": {
+        "as_of": "2026-09-30",
+        "value": 16.34
+      },
+      "BAA_10Y_SPREAD": {
+        "as_of": "2026-09-30",
+        "value": 1.18
+      },
+      "HY_OAS": {
+        "as_of": "2026-09-30",
+        "value": 3.12
+      }
+    },
+    "inflation_regime_for_covariance": "normal"
+  },
+  "validation": {
+    "period": "1970-01-31 \u2192 2026-09-30",
+    "months": 681,
+    "nber_recession_months": 85,
+    "share_of_recession_months_labeled_recession": 0.8588235294117647,
+    "share_of_recession_months_labeled_recession_or_late_cycle": 0.9764705882352941,
+    "share_of_non_recession_months_labeled_recession": 0.12919463087248323,
+    "nber_recessions": 8,
+    "nber_recessions_flagged_at_least_once": 8,
+    "regime_switches_per_year": 1.3744493392070485,
+    "regime_share": {
+      "late_cycle": 0.399,
+      "expansion": 0.267,
+      "recession": 0.22,
+      "recovery": 0.113
+    }
+  }
+}

@@ -1,0 +1,58 @@
+# Investment Policy Statement — governs every agent and method.
+# Hard constraints are never broken. Soft targets are aimed for; any miss is
+# flagged and explained in the board memo instead of being silently forced.
+# All numbers are decimals (0.05 = 5%).
+
+horizon_years: 10            # CMA forecast horizon. Chosen because valuation predicts
+                             # ~10-year returns (R² 0.25) and yield predicts ~5-year bond
+                             # returns (R² 0.78), while almost nothing predicts 1–3 years.
+
+objective:                   # SOFT targets
+  real_return_target: [0.03, 0.04]     # CPI + 3% to 4% per year
+  volatility_band: [0.08, 0.12]
+  max_drawdown: -0.25                  # peak to trough
+
+constraints:                 # HARD constraints
+  long_only: true            # no short selling: every weight >= 0. Selling a holding down
+                             # to 0% (or to its benchmark weight) is always allowed.
+  fully_invested: true       # weights sum to 100%; no leverage
+  max_tracking_error: 0.06   # ex-ante, vs the benchmark below
+  groups:                    # [min, max] total weight per group
+    equities: [0.30, 0.70]
+    bonds: [0.20, 0.60]
+  asset_max:                 # cap per asset; assets not listed use default_asset_max
+    default_asset_max: 0.35
+    US_LARGE_CAP_RETURN_PCT: 0.45
+    US_HY_RETURN_PCT: 0.10
+    REITS_TOTAL_RETURN_PCT: 0.10
+    GOLD_RETURN_PCT: 0.10
+    COMMODITIES_RETURN_PCT: 0.10
+    CASH_RETURN_PCT: 0.15
+
+optimiser:                   # how Max Sharpe and Min CVaR are built (the other three ignore this)
+  min_vol_vs_benchmark: 1.0  # expected volatility at least 1.0 x the benchmark's. Reason: the
+                             # volatility band above. Without it these two methods settle on
+                             # low-risk mixes that ran under the band (7.9% in the 2010-26 replay).
+  black_litterman: false     # blend our forecasts with benchmark-implied returns before
+                             # optimising (Black & Litterman 1992). Reason: optimisers magnify
+                             # small forecast errors into extreme positions. Tested once
+                             # (analysis/black_litterman_test.ipynb): turnover rose from
+                             # 52% to 148% a year and positions were no less extreme, so
+                             # it stays off.
+  view_confidence: 0.5       # 0.5 = our forecast and the implied return count equally
+
+groups:                      # which assets belong to each constrained group
+  equities: [US_LARGE_CAP_RETURN_PCT, US_SMALL_CAP_RETURN_PCT, US_VALUE_RETURN_PCT,
+             US_GROWTH_RETURN_PCT, INTL_DEVELOPED_RETURN_PCT, EM_RETURN_PCT]
+  bonds: [US_TREASURY_RETURN_PCT, US_IG_RETURN_PCT, US_HY_RETURN_PCT]
+
+benchmark:                   # 60/40 built from the universe; used for tracking error and the memo
+  US_LARGE_CAP_RETURN_PCT: 0.45
+  INTL_DEVELOPED_RETURN_PCT: 0.10
+  EM_RETURN_PCT: 0.05
+  US_TREASURY_RETURN_PCT: 0.25
+  US_IG_RETURN_PCT: 0.15
+
+process:
+  review_frequency: quarterly
+  rebalance_drift_trigger: 0.05        # off-cycle rebalance if any asset drifts ±5 points

@@ -1,0 +1,3 @@
+test,start,end,months,independent_periods_approx,slope,slope_hac_p,r_squared,correlation
+CAPE earnings yield -> next 10y real return (US Large Cap),1960-02-29,2016-06-30,677,5.6,0.8649460491734948,9.30279895602812e-06,0.24718962828301771,0.4971816853857545
+5Y Treasury yield -> next 5y Treasury index return,1991-11-30,2021-09-30,359,6.0,1.2010948161923651,5.670487100681523e-16,0.7787475809526325,0.8824667591204968

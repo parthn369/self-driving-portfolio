@@ -1,0 +1,19 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: US_IG_RETURN_PCT
+name: US Investment Grade
+group: bonds
+consistency_group: null
+methods:
+  fundamental:
+  - name: credit_yield_minus_loss
+    params:
+      which: ig
+  - name: credit_spread_build
+    params:
+      which: ig
+      duration: 7
+  historical_premium: true
+  technical: true
+judge_notes: ICE BofA US Corporate index. Yield minus small default losses is reliable. Spreads are currently
+  tight (OAS ~0.8%), so little cushion if credit weakens.

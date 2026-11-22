@@ -1,0 +1,484 @@
+{
+  "note": "judged by nvidia/nemotron-3.5-super-vl:free, ai_led judge, one call per asset (12/13 succeeded); tripwire green 10, amber 2, red 0; 1 systematic tilt(s)",
+  "dry_run": false,
+  "benchmark": {
+    "bounded": {
+      "expected": 0.060096607069871744,
+      "real": 0.03565514563293459,
+      "volatility": 0.1048828310768601
+    },
+    "ai_led": {
+      "expected": 0.06525714918080178,
+      "real": 0.04069670689800886,
+      "volatility": 0.1048828310768601
+    }
+  },
+  "hard_rule_notes": [
+    "US_GROWTH_RETURN_PCT: 4.94% moved to 5.00% (within 1% of US_LARGE_CAP_RETURN_PCT)",
+    "US_VALUE_RETURN_PCT: 8.02% moved to 7.64% (within 1% of US_LARGE_CAP_RETURN_PCT)"
+  ],
+  "systematic_tilts": [
+    {
+      "method": "historical_premium",
+      "direction": "cut",
+      "assets": 10,
+      "of": 11,
+      "mean_shift": -0.117
+    }
+  ],
+  "assets": {
+    "CASH_RETURN_PCT": {
+      "asset": "CASH_RETURN_PCT",
+      "final_expected_return": 0.0409235,
+      "confidence": "medium",
+      "weights": {
+        "current_tbill": 0.45,
+        "curve_implied_cash": 0.55
+      },
+      "narrative": "Cash over a 10-year horizon should be priced as the average short rate, not as a frozen today's T-bill yield. The curve-implied cash estimate (4.22%) exceeds the current T-bill (3.94%), indicating the curve is pricing higher short rates ahead, which fits an economy with hot inflation and still-loose policy. The backtest edge for current_tbill is small (RMSE 0.0218 vs 0.0256) and rests on 1946\u20131997 data that predate the post-2022 inflation regime. I therefore give curve-implied cash a modest overweight while keeping current_tbill as a meaningful anchor.",
+      "key_driver": "curve-implied average short rate (10-year yield minus term premium)",
+      "what_would_change_my_mind": "If the curve flattens or inverts so that the 10-year yield minus term premium falls to or below the current T-bill rate, or if inflation falls decisively to target and markets price the policy rate at today's level for the next decade, I would shift weight back to current_tbill.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "No. The backtest sample ends in 1997 and does not include the post-2022 inflation regime, where the stock\u2013bond correlation flipped to +0.53 and the macro environment of hot inflation with loose policy differs from the historical sample.",
+      "rationale": "Cash over a 10-year horizon should be priced as the average short rate, not as a frozen today's T-bill yield. The curve-implied cash estimate (4.22%) exceeds the current T-bill (3.94%), indicating the curve is pricing higher short rates ahead, which fits an economy with hot inflation and still-loose policy. The backtest edge for current_tbill is small (RMSE 0.0218 vs 0.0256) and rests on 1946\u20131997 data that predate the post-2022 inflation regime. I therefore give curve-implied cash a modest overweight while keeping current_tbill as a meaningful anchor.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.01,
+        "move_pp": 0.04,
+        "ai_estimate": 0.0409235,
+        "backtest_blend": 0.040564785,
+        "bounded_envelope": [
+          0.040149285,
+          0.040980285
+        ],
+        "weight_shifts": {
+          "current_tbill": -0.13,
+          "curve_implied_cash": 0.13
+        },
+        "reasons": [],
+        "info": [],
+        "outcome": "accepted"
+      }
+    },
+    "COMMODITIES_RETURN_PCT": {
+      "asset": "COMMODITIES_RETURN_PCT",
+      "final_expected_return": 0.049461551887367936,
+      "confidence": "low",
+      "weights": {
+        "collateral_plus_excess": 0.6,
+        "historical_premium": 0.4
+      },
+      "narrative": "I favor the build-up approach for commodities because it anchors to current T-bill collateral, expected inflation, and the observed futures roll yield rather than leaning on a 21-year historical average that includes a long stretch of zero-to-negative excess returns. The historical premium method is weakened by the asset's roughly 0% real return since 2006 and its very wide \u00b18.1% uncertainty band, making it a noisy guide for the next decade. With inflation running hot and policy loose, the collateral-plus-excess framework better captures the inflation-sensitive carry environment, even though roll yield is currently negative and uncertain. I keep a smaller weight on history because long-run commodity premia are not stable and the post-2022 inflation regime changes the relevance of past cycles.",
+      "key_driver": "futures roll yield",
+      "what_would_change_my_mind": "A sustained shift in the futures curve from contango to backwardation (positive roll yield) or spot commodity prices breaking out above inflation expectations would raise the excess-return leg and shift weight back toward history.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "The 2006\u20132027 sample shows roughly 0% real returns and zero-to-negative excess returns after 2004, while the post-2022 inflation regime and shifting asset correlations make that period a poor predictor of the next 10 years.",
+      "rationale": "I favor the build-up approach for commodities because it anchors to current T-bill collateral, expected inflation, and the observed futures roll yield rather than leaning on a 21-year historical average that includes a long stretch of zero-to-negative excess returns. The historical premium method is weakened by the asset's roughly 0% real return since 2006 and its very wide \u00b18.1% uncertainty band, making it a noisy guide for the next decade. With inflation running hot and policy loose, the collateral-plus-excess framework better captures the inflation-sensitive carry environment, even though roll yield is currently negative and uncertain. I keep a smaller weight on history because long-run commodity premia are not stable and the post-2022 inflation regime changes the relevance of past cycles.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.008,
+        "move_pp": -0.07,
+        "ai_estimate": 0.049461551887367936,
+        "backtest_blend": 0.05017943985920992,
+        "bounded_envelope": [
+          0.049102607901446944,
+          0.0512562718169729
+        ],
+        "weight_shifts": {
+          "collateral_plus_excess": 0.1,
+          "historical_premium": -0.1
+        },
+        "reasons": [],
+        "info": [],
+        "outcome": "accepted"
+      }
+    },
+    "EM_RETURN_PCT": {
+      "asset": "EM_RETURN_PCT",
+      "final_expected_return": 0.07275097206442142,
+      "confidence": "medium",
+      "weights": {
+        "inverse_gordon": 0.3,
+        "cape_earnings_yield": 0.45,
+        "equilibrium_beta": 0.15,
+        "historical_premium": 0.1
+      },
+      "narrative": "For emerging markets over a 10-year horizon, I weight valuation-based methods most heavily because CAPE and dividend yield anchor long-run equity returns, and the backtest shows cape_earnings_yield has the lowest RMSE (0.039) with low bias (-0.013) and strong timing (0.69). I raise inverse_gordon modestly for its dividend-yield anchor and best timing correlation (0.70), though its negative bias (-0.036) caps the weight. I cut equilibrium_beta because it has the worst RMSE (0.058), largest negative bias (-0.040), and a US-equity beta that is unstable in EM, especially after the post-2022 correlation regime shift. I keep historical_premium small because its timing correlation is essentially zero (0.005) and the EM premium mean is highly uncertain (about a 17% 90% range), so the 10.7% estimate is not reliable. The macro expansion view is low-confidence and regimes did not reliably predict returns, so it does not alter the method weights.",
+      "key_driver": "cape_earnings_yield",
+      "what_would_change_my_mind": "An EM-only out-of-sample test (not the US 1946-1997 sample) showing equilibrium_beta beating cape_earnings_yield on RMSE and timing correlation above 0.70, or EM CAPE mean-reverting decisively to its regional normal so that inverse_gordon and cape_earnings_yield estimates converge; conversely, a prolonged EM value trap with no CAPE mean reversion would cut cape_earnings_yield further.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "No. The backtest sample is US equity from 1946-1997 with an effective n of about 5, not EM (available since 1989); the post-2022 inflation regime flipped stock-bond correlation and changed return drivers; and the EM historical premium mean has a roughly 17% 90% range, so past averages are a poor guide to the next 10 years.",
+      "rationale": "For emerging markets over a 10-year horizon, I weight valuation-based methods most heavily because CAPE and dividend yield anchor long-run equity returns, and the backtest shows cape_earnings_yield has the lowest RMSE (0.039) with low bias (-0.013) and strong timing (0.69). I raise inverse_gordon modestly for its dividend-yield anchor and best timing correlation (0.70), though its negative bias (-0.036) caps the weight. I cut equilibrium_beta because it has the worst RMSE (0.058), largest negative bias (-0.040), and a US-equity beta that is unstable in EM, especially after the post-2022 correlation regime shift. I keep historical_premium small because its timing correlation is essentially zero (0.005) and the EM premium mean is highly uncertain (about a 17% 90% range), so the 10.7% estimate is not reliable. The macro expansion view is low-confidence and regimes did not reliably predict returns, so it does not alter the method weights.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.005,
+        "move_pp": 0.05,
+        "ai_estimate": 0.07275097206442142,
+        "backtest_blend": 0.0722221848909701,
+        "bounded_envelope": [
+          0.06161192830251764,
+          0.08283244147942258
+        ],
+        "weight_shifts": {
+          "inverse_gordon": 0.104,
+          "cape_earnings_yield": 0.098,
+          "equilibrium_beta": -0.127,
+          "historical_premium": -0.075
+        },
+        "reasons": [],
+        "info": [],
+        "outcome": "accepted"
+      }
+    },
+    "GOLD_RETURN_PCT": {
+      "asset": "GOLD_RETURN_PCT",
+      "final_expected_return": -0.0022482834857971558,
+      "confidence": "low",
+      "weights": {
+        "inflation_plus_real": 0.6,
+        "real_price_reversion": 0.25,
+        "historical_premium": 0.15
+      },
+      "narrative": "Gold has no cash flows and no valuation anchor, so I anchor on its long-run inflation linkage rather than the recent bull run. The inflation_plus_real estimate (2.87%) has the cleanest backtest record of the three, with the lowest RMSE (0.059) and bias (0.050), and it is the most plausible anchor for a 10-year horizon. I give historical_premium only a small weight because the 2005-2026 period includes an anomalous +20%/yr post-2021 run and its backtest shows the worst RMSE (0.126), bias (0.113), and timing correlation (-0.802). I keep a modest weight on real_price_reversion as a hedge against mean reversion from gold's 3.3x real price, though it rests on only about three independent periods. All methods carry low confidence today.",
+      "key_driver": "inflation_plus_real estimate of 2.87% (expected inflation plus a small real return)",
+      "what_would_change_my_mind": "A sustained rise in real interest rates that breaks gold's inflation linkage, or an out-of-sample 10-year validation of real_price_reversion beyond the 1987-1997 window showing mean reversion from current real price levels.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "No. Every backtest rests on a single 10-year window (1987-01-31 to 1997-04-30, effective_n=1.0), predating both the post-2004 gold data and the post-2022 inflation regime; the 2005-2026 bull run (+20%/yr after 2021) is not representative of forward returns.",
+      "rationale": "Gold has no cash flows and no valuation anchor, so I anchor on its long-run inflation linkage rather than the recent bull run. The inflation_plus_real estimate (2.87%) has the cleanest backtest record of the three, with the lowest RMSE (0.059) and bias (0.050), and it is the most plausible anchor for a 10-year horizon. I give historical_premium only a small weight because the 2005-2026 period includes an anomalous +20%/yr post-2021 run and its backtest shows the worst RMSE (0.126), bias (0.113), and timing correlation (-0.802). I keep a modest weight on real_price_reversion as a hedge against mean reversion from gold's 3.3x real price, though it rests on only about three independent periods. All methods carry low confidence today.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.04,
+        "move_pp": 0.31,
+        "ai_estimate": -0.0022482834857971558,
+        "backtest_blend": -0.005340481820289994,
+        "bounded_envelope": [
+          -0.03703406500115949,
+          0.02635310136057951
+        ],
+        "weight_shifts": {
+          "inflation_plus_real": 0.267,
+          "real_price_reversion": -0.083,
+          "historical_premium": -0.183
+        },
+        "reasons": [],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): inflation_plus_real +0.27, historical_premium -0.18"
+        ],
+        "outcome": "accepted"
+      }
+    },
+    "INTL_DEVELOPED_RETURN_PCT": {
+      "asset": "INTL_DEVELOPED_RETURN_PCT",
+      "final_expected_return": 0.06876960283866139,
+      "confidence": "medium",
+      "weights": {
+        "inverse_gordon": 0.25,
+        "cape_earnings_yield": 0.5,
+        "equilibrium_beta": 0.1,
+        "historical_premium": 0.15
+      },
+      "narrative": "International developed ex-US equities are cheaper than the US, so starting valuation should be the main anchor for a 10-year return forecast rather than backward-looking averages. The cyclically adjusted earnings yield posts the best backtest (RMSE 3.9%, timing correlation 0.69) and CAPE has moderate power for 10-year equity returns, so it receives the largest weight. The dividend-yield-based inverse Gordon model is a reasonable secondary check for a higher-yielding non-US market. The US-beta equilibrium model is the weakest fit (highest RMSE 5.8%, largest negative bias \u22124.0%, and a US equity risk construct applied to an international asset), and historical averages add little given uncertain long-run returns and a weak ex-US history (6.4%/yr since 1990).",
+      "key_driver": "International developed ex-US cyclically adjusted earnings yield (starting valuation)",
+      "what_would_change_my_mind": "A persistent US\u2013ex-US valuation gap with no CAPE mean reversion, or evidence that starting CAPE/yield no longer forecasts 10-year ex-US returns in the post-2022 inflation regime (stock\u2013bond correlation flip from \u22120.39 to +0.53), would cut cape_earnings_yield and shift weight toward equilibrium_beta or historical_premium.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "No. All backtests use the same 1946\u20131997 US-equity sample with only about five independent 10-year periods (effective_n 5.1), predate the post-2022 inflation regime (stock\u2013bond correlation flipped from \u22120.39 to +0.53), and are not specific to international developed ex-US, whose own 1990\u20132026 history is weak (6.4%/yr).",
+      "rationale": "International developed ex-US equities are cheaper than the US, so starting valuation should be the main anchor for a 10-year return forecast rather than backward-looking averages. The cyclically adjusted earnings yield posts the best backtest (RMSE 3.9%, timing correlation 0.69) and CAPE has moderate power for 10-year equity returns, so it receives the largest weight. The dividend-yield-based inverse Gordon model is a reasonable secondary check for a higher-yielding non-US market. The US-beta equilibrium model is the weakest fit (highest RMSE 5.8%, largest negative bias \u22124.0%, and a US equity risk construct applied to an international asset), and historical averages add little given uncertain long-run returns and a weak ex-US history (6.4%/yr since 1990).",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.051,
+        "move_pp": 0.38,
+        "ai_estimate": 0.06876960283866139,
+        "backtest_blend": 0.0649870904908471,
+        "bounded_envelope": [
+          0.05833599593882282,
+          0.07163818504287137
+        ],
+        "weight_shifts": {
+          "inverse_gordon": 0.054,
+          "cape_earnings_yield": 0.148,
+          "equilibrium_beta": -0.177,
+          "historical_premium": -0.025
+        },
+        "reasons": [],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): equilibrium_beta -0.18"
+        ],
+        "outcome": "accepted"
+      }
+    },
+    "REITS_TOTAL_RETURN_PCT": {
+      "asset": "REITS_TOTAL_RETURN_PCT",
+      "final_expected_return": 0.07408960548721542,
+      "confidence": "medium",
+      "weights": {
+        "dividend_plus_growth": 0.55,
+        "equilibrium_beta": 0.2,
+        "historical_premium": 0.25
+      },
+      "narrative": "I weight dividend_plus_growth most heavily because it has the best backtest RMSE (0.05268) and timing correlation (0.696) and anchors to the current Nareit dividend yield rather than a stale historical average. REITs are rate-sensitive and their equity correlation rises in crashes, so equilibrium_beta's weak backtest bias (-0.04012) and dependence on equity beta make it less reliable in today's post-2022 inflation regime. historical_premium's 10.65% estimate rests on a long-run average with essentially no timing ability (correlation 0.005) and likely overstates forward returns while bond yields remain competitive. The backtest window ends in April 1997, so it misses the current regime entirely. Accordingly, I shift weight away from equilibrium_beta and toward the dividend-based model.",
+      "key_driver": "current Nareit dividend yield",
+      "what_would_change_my_mind": "A sustained drop in the 10-year Treasury yield below 3% with the Nareit dividend yield compressing below 3.5%, or evidence that the REIT dividend yield no longer predicts subsequent 10-year returns.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "No. The backtest sample ends in April 1997, covers only about five independent 10-year periods, and predates the post-2022 inflation regime where the stock-bond correlation flipped to +0.53 and REITs' crash correlation with equities rose.",
+      "rationale": "I weight dividend_plus_growth most heavily because it has the best backtest RMSE (0.05268) and timing correlation (0.696) and anchors to the current Nareit dividend yield rather than a stale historical average. REITs are rate-sensitive and their equity correlation rises in crashes, so equilibrium_beta's weak backtest bias (-0.04012) and dependence on equity beta make it less reliable in today's post-2022 inflation regime. historical_premium's 10.65% estimate rests on a long-run average with essentially no timing ability (correlation 0.005) and likely overstates forward returns while bond yields remain competitive. The backtest window ends in April 1997, so it misses the current regime entirely. Accordingly, I shift weight away from equilibrium_beta and toward the dividend-based model.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.052,
+        "move_pp": 0.42,
+        "ai_estimate": 0.07408960548721542,
+        "backtest_blend": 0.06991496542818239,
+        "bounded_envelope": [
+          0.06107653891519599,
+          0.07875339194116879
+        ],
+        "weight_shifts": {
+          "dividend_plus_growth": 0.248,
+          "equilibrium_beta": -0.228,
+          "historical_premium": -0.02
+        },
+        "reasons": [],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): dividend_plus_growth +0.25, equilibrium_beta -0.23"
+        ],
+        "outcome": "accepted"
+      }
+    },
+    "US_GROWTH_RETURN_PCT": {
+      "asset": "US_GROWTH_RETURN_PCT",
+      "final_expected_return": 0.04943043918237187,
+      "confidence": "medium",
+      "weights": {
+        "relative_to_us_large": 0.6,
+        "equilibrium_beta": 0.25,
+        "historical_premium": 0.15
+      },
+      "narrative": "US Growth is the richly valued US segment and has historically returned less than US Large since 1926, so the forecast should be anchored to US Large rather than to a stand-alone historical average. relative_to_us_large has the strongest backtest record\u2014lowest RMSE (0.046), near-zero bias (0.005), and the best timing correlation (0.49)\u2014and it applies a measured post-1990 style gap, so it receives the largest weight. I reduce historical_premium because its 10.8% estimate looks too high for a richly valued growth book, its timing correlation is negative (\u22120.17), and long-run historical averages are highly uncertain. equilibrium_beta is kept as a smaller risk-based cross-check despite its higher bias (0.016). The expansion macro call is low-confidence, and regimes did not reliably predict returns, so it does not override the valuation-relative anchor.",
+      "key_driver": "relative_to_us_large: US Large fundamental estimate plus the measured post-1990 US Growth\u2013US Large return gap",
+      "what_would_change_my_mind": "A durable narrowing of US Growth's valuation premium to US Large, or a sustained rise in real yields that compresses long-duration growth multiples, would reduce weight on relative_to_us_large; a sustained positive timing correlation for the historical premium together with materially lower growth valuations would raise its weight.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "No. The backtest rests on about five independent 10-year periods ending April 1997, before the post-2022 inflation regime that flipped the stock\u2013bond correlation from \u22120.39 to +0.53, and macro regime did not reliably predict returns, so the sample is not representative of today's environment.",
+      "rationale": "US Growth is the richly valued US segment and has historically returned less than US Large since 1926, so the forecast should be anchored to US Large rather than to a stand-alone historical average. relative_to_us_large has the strongest backtest record\u2014lowest RMSE (0.046), near-zero bias (0.005), and the best timing correlation (0.49)\u2014and it applies a measured post-1990 style gap, so it receives the largest weight. I reduce historical_premium because its 10.8% estimate looks too high for a richly valued growth book, its timing correlation is negative (\u22120.17), and long-run historical averages are highly uncertain. equilibrium_beta is kept as a smaller risk-based cross-check despite its higher bias (0.016). The expansion macro call is low-confidence, and regimes did not reliably predict returns, so it does not override the valuation-relative anchor.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.103,
+        "move_pp": -0.92,
+        "ai_estimate": 0.04943043918237187,
+        "backtest_blend": 0.05866662364222777,
+        "bounded_envelope": [
+          0.04762854333477144,
+          0.06970470394968409
+        ],
+        "weight_shifts": {
+          "relative_to_us_large": 0.154,
+          "equilibrium_beta": -0.035,
+          "historical_premium": -0.119
+        },
+        "reasons": [],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): relative_to_us_large +0.15"
+        ],
+        "outcome": "accepted"
+      }
+    },
+    "US_HY_RETURN_PCT": {
+      "asset": "US_HY_RETURN_PCT",
+      "final_expected_return": 0.0624159405176611,
+      "confidence": "medium",
+      "weights": {
+        "yield_minus_credit_loss": 0.35,
+        "treasury_plus_spread_minus_loss": 0.35,
+        "historical_premium": 0.3
+      },
+      "narrative": "Current high-yield starting yields and the roughly 3.1% OAS provide the most reliable anchor for 10-year returns, since starting yields explain a large share of bond return variation. The two yield-based estimates are near-identical cross-checks around 5.65% after deducting expected cycle-sensitive default losses, while the historical premium at 7.71% relies on uncertain past averages and a backtest sample ending in 1997. Tight spreads leave little cushion for losses, and high yield moves with equities in crashes, so backward-looking averages risk overstating forward returns. The macro regime is expansion with low confidence and dispersed probabilities, so it does not provide a reliable override to the yield-based anchor. We therefore weight the two yield methods modestly above the data-driven blend and trim the historical premium.",
+      "key_driver": "starting yield net of expected credit losses (OAS ~3.1%)",
+      "what_would_change_my_mind": "If ICE BofA HY OAS sustains above roughly 500 bps or trailing default losses exceed about 2%, the yield-based estimates would be too high and I would shift weight back toward historical averages; if the 10-year Treasury yield falls below 3% while spreads stay tight, I would revisit the treasury-plus-spread method.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "The backtest sample ends April 1997 and rests on only about five independent 10-year periods; it predates the modern high-yield market, the post-2022 inflation regime in which the stock-bond correlation flipped to +0.53, and today's tight ~3.1% OAS, so past return patterns are not representative of the current environment.",
+      "rationale": "Current high-yield starting yields and the roughly 3.1% OAS provide the most reliable anchor for 10-year returns, since starting yields explain a large share of bond return variation. The two yield-based estimates are near-identical cross-checks around 5.65% after deducting expected cycle-sensitive default losses, while the historical premium at 7.71% relies on uncertain past averages and a backtest sample ending in 1997. Tight spreads leave little cushion for losses, and high yield moves with equities in crashes, so backward-looking averages risk overstating forward returns. The macro regime is expansion with low confidence and dispersed probabilities, so it does not provide a reliable override to the yield-based anchor. We therefore weight the two yield methods modestly above the data-driven blend and trim the historical premium.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.075,
+        "move_pp": -0.17,
+        "ai_estimate": 0.0624159405176611,
+        "backtest_blend": 0.064128016668065,
+        "bounded_envelope": [
+          0.061030046409234456,
+          0.06722598692689556
+        ],
+        "weight_shifts": {
+          "yield_minus_credit_loss": 0.042,
+          "treasury_plus_spread_minus_loss": 0.042,
+          "historical_premium": -0.083
+        },
+        "reasons": [],
+        "info": [],
+        "outcome": "accepted"
+      }
+    },
+    "US_IG_RETURN_PCT": {
+      "asset": "US_IG_RETURN_PCT",
+      "final_expected_return": 0.060552491763597525,
+      "confidence": "medium",
+      "weights": {
+        "yield_minus_credit_loss": 0.4,
+        "treasury_plus_spread_minus_loss": 0.4,
+        "historical_premium": 0.2
+      },
+      "narrative": "Starting yields for US investment-grade corporates imply roughly 5.8% forward returns after expected default losses, and the two yield-based methods agree closely. The historical premium method suggests a higher ~7.1%, but it leans on long-run averages from a very different rate and spread environment; with OAS near 0.8%, there is little cushion if credit weakens. Starting yields explain most of the variation in bond returns (R\u00b2 0.78), so I weight the yield-based approaches heavily and discount the historical average. The backtest sample ends in 1997 and the post-2022 inflation regime has changed the correlation and macro backdrop, so the past is only a partial guide.",
+      "key_driver": "Starting yield net of expected default losses (current IG OAS ~0.8%)",
+      "what_would_change_my_mind": "A material widening in IG OAS (e.g., above ~1.2%) or a rise in expected default losses would lower the yield-based estimates and shift weight back toward the historical premium; sustained spread compression would support the current yield-based view.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "The backtest sample ends in April 1997 and predates the post-2022 inflation regime, the stock\u2013bond correlation flip, and today's tight ~0.8% IG OAS, so historical return patterns are not representative of current conditions.",
+      "rationale": "Starting yields for US investment-grade corporates imply roughly 5.8% forward returns after expected default losses, and the two yield-based methods agree closely. The historical premium method suggests a higher ~7.1%, but it leans on long-run averages from a very different rate and spread environment; with OAS near 0.8%, there is little cushion if credit weakens. Starting yields explain most of the variation in bond returns (R\u00b2 0.78), so I weight the yield-based approaches heavily and discount the historical average. The backtest sample ends in 1997 and the post-2022 inflation regime has changed the correlation and macro backdrop, so the past is only a partial guide.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.205,
+        "move_pp": -0.24,
+        "ai_estimate": 0.060552491763597525,
+        "backtest_blend": 0.06298350046493466,
+        "bounded_envelope": [
+          0.06098663164223651,
+          0.0649803692876328
+        ],
+        "weight_shifts": {
+          "yield_minus_credit_loss": 0.092,
+          "treasury_plus_spread_minus_loss": 0.092,
+          "historical_premium": -0.183
+        },
+        "reasons": [],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): historical_premium -0.18"
+        ],
+        "outcome": "accepted"
+      }
+    },
+    "US_LARGE_CAP_RETURN_PCT": {
+      "asset": "US_LARGE_CAP_RETURN_PCT",
+      "final_expected_return": 0.06321707873506095,
+      "confidence": "low",
+      "weights": null,
+      "rationale": "Judge call failed (nvidia/nemotron-3.5-super-vl:free did not return valid JSON (Expecting value: line 1 column 1 (char 0))); confidence-weighted blend used.",
+      "tripwire": {
+        "flag": "n/a",
+        "reasons": [
+          "judge call failed; backtest blend used"
+        ],
+        "gap": 0.0,
+        "ai_estimate": null,
+        "backtest_blend": 0.06321707873506095,
+        "outcome": "backtest blend (judge call failed)"
+      }
+    },
+    "US_SMALL_CAP_RETURN_PCT": {
+      "asset": "US_SMALL_CAP_RETURN_PCT",
+      "final_expected_return": 0.0644441859607446,
+      "confidence": "medium",
+      "weights": {
+        "relative_to_us_large": 0.45,
+        "equilibrium_beta": 0.4,
+        "historical_premium": 0.15
+      },
+      "narrative": "US Small Cap is 0.92-0.95 correlated with US Large, so its 10-year expected return should stay close to the large-cap estimate rather than drift toward the 13.2% long-run historical premium. The historical-premium method is downweighted because its backtest timing correlation is slightly negative, its RMSE is the highest of the three, and the post-1980 small-cap premium has been weak-consistent with the asset notes. I favor relative_to_us_large, which anchors to US Large and uses only the share of the 1926-2026 gap that survived after 1990, and equilibrium_beta, which prices the stock for its US equity risk exposure. Both produce estimates near 5-5.5%, avoiding an unjustified small-cap kicker in an expansion regime with low macro confidence.",
+      "key_driver": "relative_to_us_large",
+      "what_would_change_my_mind": "A re-emergence of the post-1990 small-cap premium in rolling 10-year out-of-sample tests, a sustained drop in US Small Cap's correlation to US Large below 0.90, or a positive timing correlation for the historical-premium method in a post-2000 sample.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "The backtest sample ends in April 1997 and predates the post-2022 inflation regime in which the stock-bond correlation flipped to +0.53; because the small-cap premium has been weak after 1980, the 1946-1997 record overstates the reliability of the long-run historical premium and does not reflect today's yield and correlation environment.",
+      "rationale": "US Small Cap is 0.92-0.95 correlated with US Large, so its 10-year expected return should stay close to the large-cap estimate rather than drift toward the 13.2% long-run historical premium. The historical-premium method is downweighted because its backtest timing correlation is slightly negative, its RMSE is the highest of the three, and the post-1980 small-cap premium has been weak-consistent with the asset notes. I favor relative_to_us_large, which anchors to US Large and uses only the share of the 1926-2026 gap that survived after 1990, and equilibrium_beta, which prices the stock for its US equity risk exposure. Both produce estimates near 5-5.5%, avoiding an unjustified small-cap kicker in an expansion regime with low macro confidence.",
+      "tripwire": {
+        "flag": "amber",
+        "gap": 0.11,
+        "move_pp": -1.13,
+        "ai_estimate": 0.0644441859607446,
+        "backtest_blend": 0.07578498963243491,
+        "bounded_envelope": [
+          0.06345775120351033,
+          0.08811222806135949
+        ],
+        "weight_shifts": {
+          "relative_to_us_large": 0.07,
+          "equilibrium_beta": 0.072,
+          "historical_premium": -0.142
+        },
+        "reasons": [
+          "6.44% vs backtest blend 7.58%: 1.1 pp, 0.11 of the half 90% range"
+        ],
+        "info": [],
+        "outcome": "accepted, flagged"
+      }
+    },
+    "US_TREASURY_RETURN_PCT": {
+      "asset": "US_TREASURY_RETURN_PCT",
+      "final_expected_return": 0.05352909580340989,
+      "confidence": "high",
+      "weights": {
+        "yield_to_maturity": 0.7,
+        "historical_premium": 0.3
+      },
+      "narrative": "Starting yield is the most reliable predictor of intermediate Treasury returns over a 10-year horizon, with R\u00b2 0.78 in the data, so it should dominate the forecast. The historical premium estimate embeds the 1981\u20132021 secular decline in rates, a tailwind that is unlikely to repeat from today's ~5% starting yield. The macro regime is only an expansion with low confidence and dispersed probabilities, so it does not override the yield signal. We therefore overweight yield_to_maturity relative to the near-equal backtest blend.",
+      "key_driver": "yield_to_maturity",
+      "what_would_change_my_mind": "A sustained break below 3% on the 5-year Treasury yield with inflation expectations anchored above 2.5%, or evidence from a post-2022 backtest that the historical premium method regains timing accuracy in an inflation regime.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "The backtest sample ends in 1997 and predates the post-2022 inflation regime in which stock\u2013bond correlations turned positive; it also does not capture the full 1981\u20132021 rate decline that distorts the historical premium, so past performance is not fully representative of today.",
+      "rationale": "Starting yield is the most reliable predictor of intermediate Treasury returns over a 10-year horizon, with R\u00b2 0.78 in the data, so it should dominate the forecast. The historical premium estimate embeds the 1981\u20132021 secular decline in rates, a tailwind that is unlikely to repeat from today's ~5% starting yield. The macro regime is only an expansion with low confidence and dispersed probabilities, so it does not override the yield signal. We therefore overweight yield_to_maturity relative to the near-equal backtest blend.",
+      "tripwire": {
+        "flag": "green",
+        "gap": 0.098,
+        "move_pp": -0.17,
+        "ai_estimate": 0.05352909580340989,
+        "backtest_blend": 0.05525206738677977,
+        "bounded_envelope": [
+          0.05401251948507482,
+          0.05649161528848472
+        ],
+        "weight_shifts": {
+          "yield_to_maturity": 0.208,
+          "historical_premium": -0.208
+        },
+        "reasons": [],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): yield_to_maturity +0.21, historical_premium -0.21"
+        ],
+        "outcome": "accepted"
+      }
+    },
+    "US_VALUE_RETURN_PCT": {
+      "asset": "US_VALUE_RETURN_PCT",
+      "final_expected_return": 0.08020072701043429,
+      "confidence": "medium",
+      "weights": {
+        "relative_to_us_large": 0.5,
+        "equilibrium_beta": 0.3,
+        "historical_premium": 0.2
+      },
+      "narrative": "All three backtests end in April 1997, so they miss the post-2007 period when the value premium was much weaker and the post-2022 inflation regime that flipped stock\u2013bond correlations; history is therefore not a good guide for US Value today. I give the largest weight to relative_to_us_large because it anchors US Value to US Large and uses only the value gap that survived after 1990, matching the instruction to keep value close to US Large. equilibrium_beta receives a moderate weight as a risk-based anchor, though its negative bias suggests it may understate returns if any value premium persists. historical_premium is cut sharply because its 14.6% estimate rests on a full-history average that includes the strong pre-2007 value era, its timing correlation is essentially zero (0.074), and it ignores the post-2007 drought. With the macro regime only weakly expansionary at low confidence and regime calls shown not to predict returns, I do not adjust the weights for the macro view.",
+      "key_driver": "relative_to_us_large",
+      "what_would_change_my_mind": "Documented value outperformance versus US Large over rolling 5-year periods in the post-2022 inflation regime, or an extended backtest past 1997 showing timing correlation above 0.4 for historical_premium.",
+      "history_is_a_good_guide": false,
+      "why_history_is_or_is_not_a_guide": "The backtest sample ends in 1997 and excludes the post-2007 collapse in the value premium and the post-2022 inflation regime, so it is not representative of today's conditions.",
+      "rationale": "All three backtests end in April 1997, so they miss the post-2007 period when the value premium was much weaker and the post-2022 inflation regime that flipped stock\u2013bond correlations; history is therefore not a good guide for US Value today. I give the largest weight to relative_to_us_large because it anchors US Value to US Large and uses only the value gap that survived after 1990, matching the instruction to keep value close to US Large. equilibrium_beta receives a moderate weight as a risk-based anchor, though its negative bias suggests it may understate returns if any value premium persists. historical_premium is cut sharply because its 14.6% estimate rests on a full-history average that includes the strong pre-2007 value era, its timing correlation is essentially zero (0.074), and it ignores the post-2007 drought. With the macro regime only weakly expansionary at low confidence and regime calls shown not to predict returns, I do not adjust the weights for the macro view.",
+      "tripwire": {
+        "flag": "amber",
+        "gap": 0.133,
+        "move_pp": -1.07,
+        "ai_estimate": 0.08020072701043429,
+        "backtest_blend": 0.09091155667502097,
+        "bounded_envelope": [
+          0.07649956383985164,
+          0.10532354951019032
+        ],
+        "weight_shifts": {
+          "relative_to_us_large": 0.163,
+          "equilibrium_beta": -0.014,
+          "historical_premium": -0.149
+        },
+        "reasons": [
+          "8.02% vs backtest blend 9.09%: 1.1 pp, 0.13 of the half 90% range"
+        ],
+        "info": [
+          "weights moved beyond the bounded cap (forecast effect counted above): relative_to_us_large +0.16"
+        ],
+        "outcome": "accepted, flagged"
+      }
+    }
+  }
+}

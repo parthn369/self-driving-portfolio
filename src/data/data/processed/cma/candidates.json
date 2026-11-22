@@ -1,0 +1,1182 @@
+{
+ "CASH_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "current_tbill",
+    "value": 0.0394,
+    "confidence": 0.5795,
+    "components": {
+     "tbill_3m": 0.0394
+    },
+    "rationale": "Assumes today's 3-month T-bill rate holds for 10 years.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: cash.current_tbill",
+    "backtest": {
+     "rmse": 0.02177,
+     "bias": -0.00433,
+     "timing_corr": 0.718,
+     "effective_n": 5.1,
+     "sample": "1946-01-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "curve_implied_cash",
+    "value": 0.04217,
+    "confidence": 0.4205,
+    "components": {
+     "treasury_10y": 0.0529,
+     "term_premium": 0.01073
+    },
+    "rationale": "Average short rate the yield curve implies: 10Y yield minus a term premium (Fed Kim-Wright (fetched)).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: cash.curve_implied_cash",
+    "backtest": {
+     "rmse": 0.02555,
+     "bias": -0.00459,
+     "timing_corr": 0.719,
+     "effective_n": 5.1,
+     "sample": "1946-01-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": null,
+  "blend": {
+   "auto_blend": 0.040564785,
+   "technical_tilt": 0.0,
+   "range_min": 0.0394,
+   "range_max": 0.04217,
+   "weights": {
+    "current_tbill": 0.58,
+    "curve_implied_cash": 0.42
+   },
+   "confidence_label": "medium",
+   "consistency_group": null
+  }
+ },
+ "COMMODITIES_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "collateral_plus_excess",
+    "value": 0.04634,
+    "confidence": 0.5,
+    "components": {
+     "cash_expected": 0.04217,
+     "inflation": 0.0236,
+     "real_spot_change": 0.00407,
+     "roll_yield": -0.0235
+    },
+    "rationale": "T-bill collateral + expected inflation 2.36% + measured real spot change +0.41% + measured roll yield -2.35% (DBC/IMF 2006-03-31 to 2026-07-31; roll 95% CI -5.8% to +1.5%).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "equal (no backtest possible)"
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.05351887971841984,
+    "confidence": 0.5,
+    "components": {
+     "premium_over_cash": 0.01089,
+     "premium_standard_error": 0.041306,
+     "cash_expected": 0.04217,
+     "years_of_history": 20.6
+    },
+    "rationale": "Long-run compound return above cash since 2006-03-31 (21 years, \u00b18.1% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "equal (no backtest possible)"
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 0.00025,
+   "signal_score": 1.0,
+   "components": {
+    "momentum_12m_excess": 0.4484,
+    "momentum_3m_excess": 0.2061,
+    "price_vs_10m_average": 0.1496
+   },
+   "rationale": "Momentum/trend score +1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.05017943985920992,
+   "technical_tilt": 0.00025,
+   "range_min": 0.04634,
+   "range_max": 0.05351887971841984,
+   "weights": {
+    "collateral_plus_excess": 0.5,
+    "historical_premium": 0.5
+   },
+   "confidence_label": "medium",
+   "consistency_group": null
+  }
+ },
+ "EM_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "inverse_gordon",
+    "value": 0.06697277447146144,
+    "confidence": 0.2215,
+    "components": {
+     "dividend_yield": 0.0238,
+     "real_eps_growth": 0.0216,
+     "inflation": 0.0236,
+     "valuation_change_per_year": -0.003386,
+     "cape_now": 19.06,
+     "cape_normal": 17.81,
+     "cape_end_of_horizon": 18.424402
+    },
+    "rationale": "Dividend yield + real earnings growth + inflation, adjusted for CAPE moving 50% of the way back to normal over 10 years. Inputs: fetched: https://siblisresearch.com/data/emerging-markets-valuations/; https://www.ishares.com/us/products/239637/ishares-msci-emerging-markets-etf as of 2026-09-30.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.inverse_gordon",
+    "backtest": {
+     "rmse": 0.05268,
+     "bias": -0.03555,
+     "timing_corr": 0.696,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "cape_earnings_yield",
+    "value": 0.07730409233997904,
+    "confidence": 0.3984,
+    "components": {
+     "cape": 19.06,
+     "earnings_yield_real": 0.052466,
+     "inflation": 0.0236
+    },
+    "rationale": "Cyclically adjusted earnings yield as the real return, plus inflation. Inputs: fetched: https://siblisresearch.com/data/emerging-markets-valuations/; https://www.ishares.com/us/products/239637/ishares-msci-emerging-markets-etf as of 2026-09-30.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.cape_earnings_yield",
+    "backtest": {
+     "rmse": 0.03928,
+     "bias": -0.01301,
+     "timing_corr": 0.693,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "equilibrium_beta",
+    "value": 0.046994368924836785,
+    "confidence": 0.3137,
+    "components": {
+     "cash_expected": 0.04217,
+     "beta_vs_us_large": 0.768263,
+     "us_large_premium": 0.00628
+    },
+    "rationale": "Return the asset would earn if priced only for its exposure to US equity risk (beta from the EWMA covariance).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_value.equilibrium_beta",
+    "backtest": {
+     "rmse": 0.05835,
+     "bias": -0.04012,
+     "timing_corr": 0.599,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.10739809497933561,
+    "confidence": 0.1978,
+    "components": {
+     "premium_over_cash": 0.062589,
+     "premium_standard_error": 0.033486,
+     "cash_expected": 0.04217,
+     "years_of_history": 37.2
+    },
+    "rationale": "Long-run compound return above cash since 1989-07-31 (37 years, \u00b16.6% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.historical_premium",
+    "backtest": {
+     "rmse": 0.05574,
+     "bias": -0.00701,
+     "timing_corr": 0.005,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 8.333333333333333e-05,
+   "signal_score": 0.3333333333333333,
+   "components": {
+    "momentum_12m_excess": 0.2881,
+    "momentum_3m_excess": -0.0202,
+    "price_vs_10m_average": 0.0889
+   },
+   "rationale": "Momentum/trend score +0.33 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.0722221848909701,
+   "technical_tilt": 8.333333333333333e-05,
+   "range_min": 0.046994368924836785,
+   "range_max": 0.10739809497933561,
+   "weights": {
+    "inverse_gordon": 0.196,
+    "cape_earnings_yield": 0.352,
+    "equilibrium_beta": 0.277,
+    "historical_premium": 0.175
+   },
+   "confidence_label": "low",
+   "consistency_group": "intl_equity"
+  }
+ },
+ "GOLD_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "inflation_plus_real",
+    "value": 0.02871800000000002,
+    "confidence": 0.3333,
+    "components": {
+     "inflation": 0.0236,
+     "real_return": 0.005
+    },
+    "rationale": "Gold has no cash flows; long run it has roughly kept pace with inflation plus a small real return.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: gold.inflation_plus_real",
+    "backtest": {
+     "rmse": 0.05899,
+     "bias": 0.04995,
+     "timing_corr": -0.525,
+     "effective_n": 1.0,
+     "sample": "1987-01-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "real_price_reversion",
+    "value": -0.12814,
+    "confidence": 0.3333,
+    "components": {
+     "real_price_vs_median": 3.27
+    },
+    "rationale": "Gold is 3.3x its median inflation-adjusted price (1972-2026); historically, high real gold prices were followed by low 10-year returns (regression on completed windows; only ~3 independent periods).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: gold.real_price_reversion",
+    "backtest": {
+     "rmse": 0.07031,
+     "bias": 0.06475,
+     "timing_corr": 0.449,
+     "effective_n": 1.0,
+     "sample": "1987-01-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.08315055453913,
+    "confidence": 0.3333,
+    "components": {
+     "premium_over_cash": 0.039322,
+     "premium_standard_error": 0.024981,
+     "cash_expected": 0.04217,
+     "years_of_history": 54.8
+    },
+    "rationale": "Long-run compound return above cash since 1972-01-31 (55 years, \u00b14.9% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: gold.historical_premium",
+    "backtest": {
+     "rmse": 0.12615,
+     "bias": 0.11326,
+     "timing_corr": -0.802,
+     "effective_n": 1.0,
+     "sample": "1987-01-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 8.333333333333333e-05,
+   "signal_score": 0.3333333333333333,
+   "components": {
+    "momentum_12m_excess": 0.0369,
+    "momentum_3m_excess": 0.0276,
+    "price_vs_10m_average": -0.0768
+   },
+   "rationale": "Momentum/trend score +0.33 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": -0.005340481820289994,
+   "technical_tilt": 8.333333333333333e-05,
+   "range_min": -0.12814,
+   "range_max": 0.08315055453913,
+   "weights": {
+    "inflation_plus_real": 0.333,
+    "real_price_reversion": 0.333,
+    "historical_premium": 0.333
+   },
+   "confidence_label": "low",
+   "consistency_group": null
+  }
+ },
+ "INTL_DEVELOPED_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "inverse_gordon",
+    "value": 0.061424513523638424,
+    "confidence": 0.2215,
+    "components": {
+     "dividend_yield": 0.0352,
+     "real_eps_growth": 0.00294,
+     "inflation": 0.0236,
+     "valuation_change_per_year": -0.001243,
+     "cape_now": 20.75,
+     "cape_normal": 20.24,
+     "cape_end_of_horizon": 20.493414
+    },
+    "rationale": "Dividend yield + real earnings growth + inflation, adjusted for CAPE moving 50% of the way back to normal over 10 years. Inputs: fetched: https://siblisresearch.com/data/global-markets-ex-us/; https://www.ishares.com/us/products/239623/ishares-msci-eafe-etf as of 2026-09-30.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.inverse_gordon",
+    "backtest": {
+     "rmse": 0.05268,
+     "bias": -0.03555,
+     "timing_corr": 0.696,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "cape_earnings_yield",
+    "value": 0.07293012048192771,
+    "confidence": 0.3984,
+    "components": {
+     "cape": 20.75,
+     "earnings_yield_real": 0.048193,
+     "inflation": 0.0236
+    },
+    "rationale": "Cyclically adjusted earnings yield as the real return, plus inflation. Inputs: fetched: https://siblisresearch.com/data/global-markets-ex-us/; https://www.ishares.com/us/products/239623/ishares-msci-eafe-etf as of 2026-09-30.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.cape_earnings_yield",
+    "backtest": {
+     "rmse": 0.03928,
+     "bias": -0.01301,
+     "timing_corr": 0.693,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "equilibrium_beta",
+    "value": 0.047092642834028225,
+    "confidence": 0.3137,
+    "components": {
+     "cash_expected": 0.04217,
+     "beta_vs_us_large": 0.783913,
+     "us_large_premium": 0.00628
+    },
+    "rationale": "Return the asset would earn if priced only for its exposure to US equity risk (beta from the EWMA covariance).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_value.equilibrium_beta",
+    "backtest": {
+     "rmse": 0.05835,
+     "bias": -0.04012,
+     "timing_corr": 0.599,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.07992766622256742,
+    "confidence": 0.1978,
+    "components": {
+     "premium_over_cash": 0.03623,
+     "premium_standard_error": 0.02709,
+     "cash_expected": 0.04217,
+     "years_of_history": 36.2
+    },
+    "rationale": "Long-run compound return above cash since 1990-07-31 (36 years, \u00b15.3% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.historical_premium",
+    "backtest": {
+     "rmse": 0.05574,
+     "bias": -0.00701,
+     "timing_corr": 0.005,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 0.00025,
+   "signal_score": 1.0,
+   "components": {
+    "momentum_12m_excess": 0.1732,
+    "momentum_3m_excess": 0.0254,
+    "price_vs_10m_average": 0.0714
+   },
+   "rationale": "Momentum/trend score +1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.0649870904908471,
+   "technical_tilt": 0.00025,
+   "range_min": 0.047092642834028225,
+   "range_max": 0.07992766622256742,
+   "weights": {
+    "inverse_gordon": 0.196,
+    "cape_earnings_yield": 0.352,
+    "equilibrium_beta": 0.277,
+    "historical_premium": 0.175
+   },
+   "confidence_label": "low",
+   "consistency_group": "intl_equity"
+  }
+ },
+ "REITS_TOTAL_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "dividend_plus_growth",
+    "value": 0.06914661739999972,
+    "confidence": 0.2215,
+    "components": {
+     "dividend_yield": 0.0393,
+     "real_dividend_growth": 0.005,
+     "inflation": 0.0236
+    },
+    "rationale": "REIT dividend yield + small real dividend growth + inflation.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.inverse_gordon",
+    "backtest": {
+     "rmse": 0.05268,
+     "bias": -0.03555,
+     "timing_corr": 0.696,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "equilibrium_beta",
+    "value": 0.047581307545714595,
+    "confidence": 0.3137,
+    "components": {
+     "cash_expected": 0.04217,
+     "beta_vs_us_large": 0.861731,
+     "us_large_premium": 0.00628
+    },
+    "rationale": "Return the asset would earn if priced only for its exposure to US equity risk (beta from the EWMA covariance).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_value.equilibrium_beta",
+    "backtest": {
+     "rmse": 0.05835,
+     "bias": -0.04012,
+     "timing_corr": 0.599,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.10650415096562393,
+    "confidence": 0.1978,
+    "components": {
+     "premium_over_cash": 0.061731,
+     "premium_standard_error": 0.023106,
+     "cash_expected": 0.04217,
+     "years_of_history": 54.8
+    },
+    "rationale": "Long-run compound return above cash since 1972-01-31 (55 years, \u00b14.5% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.historical_premium",
+    "backtest": {
+     "rmse": 0.05574,
+     "bias": -0.00701,
+     "timing_corr": 0.005,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": -8.333333333333333e-05,
+   "signal_score": -0.3333333333333333,
+   "components": {
+    "momentum_12m_excess": 0.0217,
+    "momentum_3m_excess": -0.0668,
+    "price_vs_10m_average": -0.0174
+   },
+   "rationale": "Momentum/trend score -0.33 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.06991496542818239,
+   "technical_tilt": -8.333333333333333e-05,
+   "range_min": 0.047581307545714595,
+   "range_max": 0.10650415096562393,
+   "weights": {
+    "dividend_plus_growth": 0.302,
+    "equilibrium_beta": 0.428,
+    "historical_premium": 0.27
+   },
+   "confidence_label": "low",
+   "consistency_group": null
+  }
+ },
+ "US_GROWTH_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "relative_to_us_large",
+    "value": 0.03458139597324324,
+    "confidence": 0.4461,
+    "components": {
+     "us_large_fundamental": 0.04845,
+     "historical_gap_vs_large": -0.013868,
+     "shrink": 1.0
+    },
+    "rationale": "US Large fundamental estimate plus 100% of this style's 1926\u20132026 return gap vs US Large (share that survived after 1990, measured).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_growth.relative_to_us_large",
+    "backtest": {
+     "rmse": 0.04632,
+     "bias": 0.00501,
+     "timing_corr": 0.488,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "equilibrium_beta",
+    "value": 0.04882524757993245,
+    "confidence": 0.2852,
+    "components": {
+     "cash_expected": 0.04217,
+     "beta_vs_us_large": 1.059824,
+     "us_large_premium": 0.00628
+    },
+    "rationale": "Return the asset would earn if priced only for its exposure to US equity risk (beta from the EWMA covariance).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_growth.equilibrium_beta",
+    "backtest": {
+     "rmse": 0.05794,
+     "bias": 0.01645,
+     "timing_corr": 0.421,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.10816859802295209,
+    "confidence": 0.2687,
+    "components": {
+     "premium_over_cash": 0.063328,
+     "premium_standard_error": 0.021156,
+     "cash_expected": 0.04217,
+     "years_of_history": 100.1
+    },
+    "rationale": "Long-run compound return above cash since 1926-08-31 (100 years, \u00b14.1% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_growth.historical_premium",
+    "backtest": {
+     "rmse": 0.05969,
+     "bias": 0.00939,
+     "timing_corr": -0.167,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 0.00025,
+   "signal_score": 1.0,
+   "components": {
+    "momentum_12m_excess": 0.1668,
+    "momentum_3m_excess": 0.0342,
+    "price_vs_10m_average": 0.097
+   },
+   "rationale": "Momentum/trend score +1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.05866662364222777,
+   "technical_tilt": 0.00025,
+   "range_min": 0.03458139597324324,
+   "range_max": 0.10816859802295209,
+   "weights": {
+    "relative_to_us_large": 0.446,
+    "equilibrium_beta": 0.285,
+    "historical_premium": 0.269
+   },
+   "confidence_label": "medium",
+   "consistency_group": "us_equity"
+  }
+ },
+ "US_HY_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "yield_minus_credit_loss",
+    "value": 0.056600000000000004,
+    "confidence": 0.30835,
+    "components": {
+     "hy_effective_yield": 0.0816,
+     "expected_credit_loss": 0.025
+    },
+    "rationale": "ICE BofA HY effective yield minus long-run expected default losses.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: credit_hy.yield_minus_credit_loss x 0.5",
+    "backtest": {
+     "rmse": 0.01428,
+     "bias": -0.00106,
+     "timing_corr": 0.958,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   },
+   {
+    "method": "treasury_plus_spread_minus_loss",
+    "value": 0.0564,
+    "confidence": 0.30835,
+    "components": {
+     "treasury_yield_at_duration": 0.0502,
+     "duration": 4.0,
+     "option_adjusted_spread": 0.0312,
+     "expected_credit_loss": 0.025
+    },
+    "rationale": "Same-duration Treasury yield + credit spread (OAS) \u2212 expected losses. A cross-check on the yield method.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: credit_hy.yield_minus_credit_loss x 0.5",
+    "backtest": {
+     "rmse": 0.01428,
+     "bias": -0.00106,
+     "timing_corr": 0.958,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.07705313505887035,
+    "confidence": 0.3833,
+    "components": {
+     "premium_over_cash": 0.033472,
+     "premium_standard_error": 0.021567,
+     "cash_expected": 0.04217,
+     "years_of_history": 19.4
+    },
+    "rationale": "Long-run compound return above cash since 2007-05-31 (19 years, \u00b14.2% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: credit_hy.historical_premium",
+    "backtest": {
+     "rmse": 0.01811,
+     "bias": 0.00164,
+     "timing_corr": 0.963,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": -0.00025,
+   "signal_score": -1.0,
+   "components": {
+    "momentum_12m_excess": -0.0205,
+    "momentum_3m_excess": -0.0244,
+    "price_vs_10m_average": -0.009
+   },
+   "rationale": "Momentum/trend score -1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.064128016668065,
+   "technical_tilt": -0.00025,
+   "range_min": 0.0564,
+   "range_max": 0.07705313505887035,
+   "weights": {
+    "yield_minus_credit_loss": 0.308,
+    "treasury_plus_spread_minus_loss": 0.308,
+    "historical_premium": 0.383
+   },
+   "confidence_label": "low",
+   "consistency_group": null
+  }
+ },
+ "US_IG_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "yield_minus_credit_loss",
+    "value": 0.058199999999999995,
+    "confidence": 0.30835,
+    "components": {
+     "ig_effective_yield": 0.0602,
+     "expected_credit_loss": 0.002
+    },
+    "rationale": "ICE BofA IG effective yield minus long-run expected default losses.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: credit_ig.yield_minus_credit_loss x 0.5",
+    "backtest": {
+     "rmse": 0.01428,
+     "bias": -0.00106,
+     "timing_corr": 0.958,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   },
+   {
+    "method": "treasury_plus_spread_minus_loss",
+    "value": 0.0581,
+    "confidence": 0.30835,
+    "components": {
+     "treasury_yield_at_duration": 0.0517,
+     "duration": 7.0,
+     "option_adjusted_spread": 0.0084,
+     "expected_credit_loss": 0.002
+    },
+    "rationale": "Same-duration Treasury yield + credit spread (OAS) \u2212 expected losses. A cross-check on the yield method.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: credit_ig.yield_minus_credit_loss x 0.5",
+    "backtest": {
+     "rmse": 0.01428,
+     "bias": -0.00106,
+     "timing_corr": 0.958,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.07141245881798763,
+    "confidence": 0.3833,
+    "components": {
+     "premium_over_cash": 0.028059,
+     "premium_standard_error": 0.012313,
+     "cash_expected": 0.04217,
+     "years_of_history": 24.2
+    },
+    "rationale": "Long-run compound return above cash since 2002-08-31 (24 years, \u00b12.4% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: credit_ig.historical_premium",
+    "backtest": {
+     "rmse": 0.01811,
+     "bias": 0.00164,
+     "timing_corr": 0.963,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": -0.00025,
+   "signal_score": -1.0,
+   "components": {
+    "momentum_12m_excess": -0.0548,
+    "momentum_3m_excess": -0.0437,
+    "price_vs_10m_average": -0.0279
+   },
+   "rationale": "Momentum/trend score -1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.06298350046493466,
+   "technical_tilt": -0.00025,
+   "range_min": 0.0581,
+   "range_max": 0.07141245881798763,
+   "weights": {
+    "yield_minus_credit_loss": 0.308,
+    "treasury_plus_spread_minus_loss": 0.308,
+    "historical_premium": 0.383
+   },
+   "confidence_label": "low",
+   "consistency_group": null
+  }
+ },
+ "US_LARGE_CAP_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "inverse_gordon",
+    "value": 0.04015376875619636,
+    "confidence": 0.2215,
+    "components": {
+     "dividend_yield": 0.0106,
+     "real_eps_growth": 0.02666,
+     "inflation": 0.0236,
+     "valuation_change_per_year": -0.020597,
+     "cape_now": 40.54,
+     "cape_normal": 26.736734,
+     "cape_end_of_horizon": 32.922746
+    },
+    "rationale": "Dividend yield + real earnings growth + inflation, adjusted for CAPE moving 50% of the way back to normal over 10 years.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.inverse_gordon",
+    "backtest": {
+     "rmse": 0.05268,
+     "bias": -0.03555,
+     "timing_corr": 0.696,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "cape_earnings_yield",
+    "value": 0.048849136655155556,
+    "confidence": 0.3984,
+    "components": {
+     "cape": 40.54,
+     "earnings_yield_real": 0.024667,
+     "inflation": 0.0236
+    },
+    "rationale": "Cyclically adjusted earnings yield as the real return, plus inflation.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.cape_earnings_yield",
+    "backtest": {
+     "rmse": 0.03928,
+     "bias": -0.01301,
+     "timing_corr": 0.693,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "cape_regression",
+    "value": 0.05731198098129697,
+    "confidence": 0.1823,
+    "components": {
+     "cape": 40.54,
+     "intercept": 0.010184,
+     "slope": 0.922332,
+     "implied_real_return": 0.032935,
+     "inflation": 0.0236
+    },
+    "rationale": "Historical fit of next-10-year real return on 1/CAPE (1960-02-29 \u2192 1997-04-30, R\u00b2 \u2248 0.25), plus inflation.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.cape_regression",
+    "backtest": {
+     "rmse": 0.05807,
+     "bias": -0.00997,
+     "timing_corr": 0.587,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.12216152062314989,
+    "confidence": 0.1978,
+    "components": {
+     "premium_over_cash": 0.076755,
+     "premium_standard_error": 0.01987,
+     "cash_expected": 0.04217,
+     "years_of_history": 100.1
+    },
+    "rationale": "Long-run compound return above cash since 1926-08-31 (100 years, \u00b13.9% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_equity.historical_premium",
+    "backtest": {
+     "rmse": 0.05574,
+     "bias": -0.00701,
+     "timing_corr": 0.005,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 0.00025,
+   "signal_score": 1.0,
+   "components": {
+    "momentum_12m_excess": 0.2614,
+    "momentum_3m_excess": 0.0487,
+    "price_vs_10m_average": 0.1152
+   },
+   "rationale": "Momentum/trend score +1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.06321707873506095,
+   "technical_tilt": 0.00025,
+   "range_min": 0.04015376875619636,
+   "range_max": 0.12216152062314989,
+   "weights": {
+    "inverse_gordon": 0.222,
+    "cape_earnings_yield": 0.398,
+    "cape_regression": 0.182,
+    "historical_premium": 0.198
+   },
+   "confidence_label": "low",
+   "consistency_group": "us_equity"
+  }
+ },
+ "US_SMALL_CAP_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "relative_to_us_large",
+    "value": 0.0545683342466324,
+    "confidence": 0.3802,
+    "components": {
+     "us_large_fundamental": 0.04845,
+     "historical_gap_vs_large": 0.009591,
+     "shrink": 0.638
+    },
+    "rationale": "US Large fundamental estimate plus 64% of this style's 1926\u20132026 return gap vs US Large (share that survived after 1990, measured).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_small_cap.relative_to_us_large",
+    "backtest": {
+     "rmse": 0.05417,
+     "bias": -0.01855,
+     "timing_corr": 0.436,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "equilibrium_beta",
+    "value": 0.04965672203788261,
+    "confidence": 0.3277,
+    "components": {
+     "cash_expected": 0.04217,
+     "beta_vs_us_large": 1.192233,
+     "us_large_premium": 0.00628
+    },
+    "rationale": "Return the asset would earn if priced only for its exposure to US equity risk (beta from the EWMA covariance).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_small_cap.equilibrium_beta",
+    "backtest": {
+     "rmse": 0.05835,
+     "bias": -0.01376,
+     "timing_corr": 0.456,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.13183831156404646,
+    "confidence": 0.2922,
+    "components": {
+     "premium_over_cash": 0.08604,
+     "premium_standard_error": 0.02528,
+     "cash_expected": 0.04217,
+     "years_of_history": 100.1
+    },
+    "rationale": "Long-run compound return above cash since 1926-08-31 (100 years, \u00b15.0% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_small_cap.historical_premium",
+    "backtest": {
+     "rmse": 0.06179,
+     "bias": 0.00062,
+     "timing_corr": -0.053,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 0.00025,
+   "signal_score": 1.0,
+   "components": {
+    "momentum_12m_excess": 0.262,
+    "momentum_3m_excess": 0.0667,
+    "price_vs_10m_average": 0.1232
+   },
+   "rationale": "Momentum/trend score +1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.07578498963243491,
+   "technical_tilt": 0.00025,
+   "range_min": 0.04965672203788261,
+   "range_max": 0.13183831156404646,
+   "weights": {
+    "relative_to_us_large": 0.38,
+    "equilibrium_beta": 0.328,
+    "historical_premium": 0.292
+   },
+   "confidence_label": "low",
+   "consistency_group": "us_equity"
+  }
+ },
+ "US_TREASURY_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "yield_to_maturity",
+    "value": 0.0513,
+    "confidence": 0.4915,
+    "components": {
+     "treasury_5y": 0.0509,
+     "treasury_10y": 0.0529,
+     "duration": 6.0
+    },
+    "rationale": "Starting yield \u2248 return over the horizon for a bond index (yield \u2192 5y Treasury return R\u00b2 0.78 in the data analysis).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: treasury.yield_to_maturity",
+    "backtest": {
+     "rmse": 0.01289,
+     "bias": -0.00056,
+     "timing_corr": 0.953,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.059563652678032986,
+    "confidence": 0.5085,
+    "components": {
+     "premium_over_cash": 0.01669,
+     "premium_standard_error": 0.008049,
+     "cash_expected": 0.04217,
+     "years_of_history": 34.9
+    },
+    "rationale": "Long-run compound return above cash since 1991-11-30 (35 years, \u00b11.6% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: treasury.historical_premium",
+    "backtest": {
+     "rmse": 0.01267,
+     "bias": -0.00326,
+     "timing_corr": 0.959,
+     "effective_n": 5.1,
+     "sample": "1946-06-30 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": -0.00025,
+   "signal_score": -1.0,
+   "components": {
+    "momentum_12m_excess": -0.054,
+    "momentum_3m_excess": -0.0381,
+    "price_vs_10m_average": -0.0261
+   },
+   "rationale": "Momentum/trend score -1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.05525206738677977,
+   "technical_tilt": -0.00025,
+   "range_min": 0.0513,
+   "range_max": 0.059563652678032986,
+   "weights": {
+    "yield_to_maturity": 0.491,
+    "historical_premium": 0.508
+   },
+   "confidence_label": "medium",
+   "consistency_group": null
+  }
+ },
+ "US_VALUE_RETURN_PCT": {
+  "candidates": [
+   {
+    "method": "relative_to_us_large",
+    "value": 0.07181366470843482,
+    "confidence": 0.3373,
+    "components": {
+     "us_large_fundamental": 0.04845,
+     "historical_gap_vs_large": 0.023364,
+     "shrink": 1.0
+    },
+    "rationale": "US Large fundamental estimate plus 100% of this style's 1926\u20132026 return gap vs US Large (share that survived after 1990, measured).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_value.relative_to_us_large",
+    "backtest": {
+     "rmse": 0.05627,
+     "bias": -0.03744,
+     "timing_corr": 0.563,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "equilibrium_beta",
+    "value": 0.049655808418648834,
+    "confidence": 0.3137,
+    "components": {
+     "cash_expected": 0.04217,
+     "beta_vs_us_large": 1.192088,
+     "us_large_premium": 0.00628
+    },
+    "rationale": "Return the asset would earn if priced only for its exposure to US equity risk (beta from the EWMA covariance).",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_value.equilibrium_beta",
+    "backtest": {
+     "rmse": 0.05835,
+     "bias": -0.04012,
+     "timing_corr": 0.599,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   },
+   {
+    "method": "historical_premium",
+    "value": 0.1457357606531111,
+    "confidence": 0.349,
+    "components": {
+     "premium_over_cash": 0.099375,
+     "premium_standard_error": 0.025672,
+     "cash_expected": 0.04217,
+     "years_of_history": 100.1
+    },
+    "rationale": "Long-run compound return above cash since 1926-08-31 (100 years, \u00b15.0% 95% range on the premium), added to the expected cash rate.",
+    "available": true,
+    "missing": null,
+    "confidence_source": "backtest: us_value.historical_premium",
+    "backtest": {
+     "rmse": 0.05532,
+     "bias": -0.01214,
+     "timing_corr": 0.074,
+     "effective_n": 5.1,
+     "sample": "1946-07-31 to 1997-04-30"
+    }
+   }
+  ],
+  "technical": {
+   "method": "technical_tilt",
+   "tilt": 0.00025,
+   "signal_score": 1.0,
+   "components": {
+    "momentum_12m_excess": 0.301,
+    "momentum_3m_excess": 0.0566,
+    "price_vs_10m_average": 0.1198
+   },
+   "rationale": "Momentum/trend score +1.00 (\u22121 all bearish \u2026 +1 all bullish). Momentum fades within ~1 year and was rarely significant (E14), so over 10 years it moves the estimate by at most \u00b10.025%."
+  },
+  "blend": {
+   "auto_blend": 0.09091155667502097,
+   "technical_tilt": 0.00025,
+   "range_min": 0.049655808418648834,
+   "range_max": 0.1457357606531111,
+   "weights": {
+    "relative_to_us_large": 0.337,
+    "equilibrium_beta": 0.314,
+    "historical_premium": 0.349
+   },
+   "confidence_label": "low",
+   "consistency_group": "us_equity"
+  }
+ }
+}

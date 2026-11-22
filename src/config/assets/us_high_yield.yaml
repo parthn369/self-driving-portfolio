@@ -1,0 +1,20 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: US_HY_RETURN_PCT
+name: US High Yield
+group: bonds
+consistency_group: null
+methods:
+  fundamental:
+  - name: credit_yield_minus_loss
+    params:
+      which: hy
+  - name: credit_spread_build
+    params:
+      which: hy
+      duration: 4
+  historical_premium: true
+  technical: true
+judge_notes: ICE BofA US High Yield. Default losses vary strongly with the cycle; worst months are 1.55x
+  worse than a normal distribution predicts and it moves with equities in crashes. Tight spreads (OAS
+  ~3.1%) leave little room for losses.

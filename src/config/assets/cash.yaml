@@ -1,0 +1,14 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: CASH_RETURN_PCT
+name: Cash
+group: cash
+consistency_group: null
+methods:
+  fundamental:
+  - name: current_tbill
+  - name: curve_implied_cash
+  historical_premium: false
+  technical: false
+judge_notes: 1-month T-bill. Expected return = average short rate over the horizon; the curve-implied
+  rate (10Y yield minus term premium) is the better guide than today's T-bill if the curve is steep.

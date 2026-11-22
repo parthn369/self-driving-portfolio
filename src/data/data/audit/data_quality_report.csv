@@ -1,0 +1,26 @@
+asset_class,layer,requested_source,source_type,source_id,actual_source,status,first_date,last_date,observations,missing,missing_pct,duplicate_dates,invalid_values,years_history,history_quality,notes
+US_LARGE_CAP,INDEX,S&P 500,FRED,SP500,FRED,SUCCESS,2016-10-03,2026-09-30,2608,96,3.681,0,0,9.99,SHORT_HISTORY,Successfully downloaded.
+US_SMALL_CAP,INDEX,Russell 2000,YAHOO,^RUT,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,No data returned.
+US_VALUE,INDEX,Russell 1000 Value,YAHOO,^RLV,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,No data returned.
+US_GROWTH,INDEX,Russell 1000 Growth,YAHOO,^RLG,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,No data returned.
+INTL_DEVELOPED,INDEX,MSCI EAFE,YAHOO,^EAFE,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,No data returned.
+EMERGING_MARKETS,INDEX,MSCI Emerging Markets,YAHOO,^MSEMF,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,No data returned.
+US_LARGE_CAP,ETF,ETF SPY,YAHOO,SPY,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_SMALL_CAP,ETF,ETF IWM,YAHOO,IWM,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_VALUE,ETF,ETF IWD,YAHOO,IWD,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_GROWTH,ETF,ETF IWF,YAHOO,IWF,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+INTL_DEVELOPED,ETF,ETF EFA,YAHOO,EFA,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+EMERGING_MARKETS,ETF,ETF EEM,YAHOO,EEM,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_TREASURIES,ETF,ETF IEF,YAHOO,IEF,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_INVESTMENT_GRADE,ETF,ETF LQD,YAHOO,LQD,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_HIGH_YIELD,ETF,ETF HYG,YAHOO,HYG,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+REITS,ETF,ETF VNQ,YAHOO,VNQ,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+GOLD,ETF,ETF GLD,YAHOO,GLD,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+COMMODITIES,ETF,ETF DBC,YAHOO,DBC,Yahoo Finance,FAILED,,,0,0,,0,0,,NO_HISTORY,Empty response.
+US_TREASURIES,INDEX,US Treasury Bond Index,ETF_PROXY,IEF,,FAILED,,,0,0,,0,0,,NO_HISTORY,Configured ETF proxy unavailable.
+US_INVESTMENT_GRADE,INDEX,Bloomberg US Corporate,ETF_PROXY,LQD,,FAILED,,,0,0,,0,0,,NO_HISTORY,Configured ETF proxy unavailable.
+US_HIGH_YIELD,INDEX,Bloomberg US High Yield,ETF_PROXY,HYG,,FAILED,,,0,0,,0,0,,NO_HISTORY,Configured ETF proxy unavailable.
+REITS,INDEX,US REIT Index,ETF_PROXY,VNQ,,FAILED,,,0,0,,0,0,,NO_HISTORY,Configured ETF proxy unavailable.
+GOLD,INDEX,Gold Index,ETF_PROXY,GLD,,FAILED,,,0,0,,0,0,,NO_HISTORY,Configured ETF proxy unavailable.
+COMMODITIES,INDEX,Broad Commodity Index,ETF_PROXY,DBC,,FAILED,,,0,0,,0,0,,NO_HISTORY,Configured ETF proxy unavailable.
+FAMA_FRENCH_5,FAMA_FRENCH,Fama-French 5 Factors,KEN_FRENCH,FF5,Ken French Data Library,SUCCESS,1963-07-31,2026-08-31,758,0,0.0,0,0,63.09,LONG_HISTORY,Monthly FF5 data.

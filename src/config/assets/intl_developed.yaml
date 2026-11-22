@@ -1,0 +1,18 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: INTL_DEVELOPED_RETURN_PCT
+name: International Developed (ex-US)
+group: equities
+consistency_group: intl_equity
+methods:
+  fundamental:
+  - name: foreign_equity_methods
+    params:
+      key: intl_developed
+      label: International Developed
+  - name: equilibrium_beta
+  historical_premium: true
+  technical: true
+judge_notes: '''Ken French Developed ex-US market, USD returns. Valuation inputs (CAPE, dividend yield,
+  region-specific normal CAPE) are fetched monthly; the CAPE is the Global ex-U.S. figure, which includes
+  EM, so it is a close proxy. Historically cheaper than the US but its 1990-2026 history is weak (6.4%/yr).'''

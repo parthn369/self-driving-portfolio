@@ -1,0 +1,14 @@
+# Per-asset CMA config (hybrid design): which method-library functions apply to
+# this asset, plus notes the judge reads. Add an asset = add one file like this.
+asset: US_GROWTH_RETURN_PCT
+name: US Growth
+group: equities
+consistency_group: us_equity
+methods:
+  fundamental:
+  - name: style_relative_to_large
+  - name: equilibrium_beta
+  historical_premium: true
+  technical: true
+judge_notes: Fama-French growth portfolios. Usually the most richly valued US segment; historically returned
+  less than US Large since 1926. Keep close to US Large.
