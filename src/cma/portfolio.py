@@ -435,18 +435,60 @@ STRESS_SPLITS = {
 }
 
 
-def out_of_sample_stress(ips, mu, rf, history, methods=METHODS, splits=STRESS_SPLITS, halflife=36):
+PIT_FILE = h.PROCESSED / "portfolio" / "pit_expected_returns.csv"
+
+
+def split_inputs(mu, rf, build, cov, history, pit=None):
+    """Expected returns and cash rate for one stress split, with no look-ahead.
+    If the build window ends at the latest month, today's CMA is what was known
+    then, so (mu, rf) are used as they are. If it ends earlier (a forward split,
+    e.g. build to 2016, test 2016-26), today's CMA would leak the test period
+    (today's prices reflect it), so use the point-in-time forecast made at the
+    end of the build window (cma/pit_forecasts.py, saved by build_portfolios),
+    converted to arithmetic with the build-window volatility, and the cash rate
+    of the build window's last 12 months. Assets without a forecast that month
+    get the backtest prior, as in walk_forward. Returns (mu, rf, notes)."""
+    end = build.index[-1]
+    if end >= history.index[-1]:
+        return mu, rf, []
+    if pit is None:
+        if not PIT_FILE.exists():
+            return mu, rf, [f"no point-in-time forecasts saved; today's CMA used for the build window to {end:%b %Y}"]
+        pit = pd.read_csv(PIT_FILE, index_col=0, parse_dates=True)
+    assets = list(mu.index)
+    vol = pd.Series(np.sqrt(np.diag(cov.loc[assets, assets].values)), index=assets)
+    rf_pit = float(build["CASH_RETURN_PCT"].iloc[-12:].mean() * 12)
+    mu_pit = pd.Series(rf_pit + SHARPE_PRIOR * vol, index=assets)
+    mu_pit["CASH_RETURN_PCT"] = rf_pit
+    known = pit.reindex(columns=assets).loc[:end]
+    if known.empty:
+        return mu_pit, rf_pit, [f"no point-in-time forecast by {end:%b %Y}; prior used"]
+    f = known.iloc[-1]
+    have = f.notna()
+    mu_pit[have] = (f + 0.5 * vol ** 2)[have]
+    notes = [f"forecasts as of {known.index[-1]:%b %Y} (point-in-time)"]
+    if (~have).any():
+        notes.append(f"no forecast for {', '.join(f.index[~have])}; prior used")
+    return mu_pit, rf_pit, notes
+
+
+def out_of_sample_stress(ips, mu, rf, history, methods=METHODS, splits=STRESS_SPLITS, halflife=36, pit=None):
     """Crash behaviour on months the portfolio was NOT built from.
     For each split: risk model (EWMA) and CVaR scenarios from the build window
-    only, the same expected returns (today's CMA), then the weights are held
-    (monthly rebalanced) through the test window.
+    only, and the expected returns known at the end of the build window (today's
+    CMA for unseen_2008, the point-in-time forecast for the forward split; see
+    split_inputs). The weights are then held (monthly rebalanced) through the
+    test window. Only Max Sharpe and Min CVaR use expected returns; the other
+    methods are unaffected by that choice.
     Returns (results DataFrame [split x method], weights {split: DataFrame})."""
     rows, weights = [], {}
     for key, sp in splits.items():
         build = history.loc[sp["build"][0]:sp["build"][1]]
         test = history.loc[sp["test"][0]:sp["test"][1]]
         cov = h.ewma_covariance(build[list(mu.index)], halflife)
-        W, notes = build_all(ips, mu, cov, rf, build, methods)
+        mu_s, rf_s, input_notes = split_inputs(mu, rf, build, cov, history, pit)
+        W, notes = build_all(ips, mu_s, cov, rf_s, build, methods)
+        notes = input_notes + notes
         weights[key] = W
         for m in W.columns:
             path = historical_path(W[m], test)

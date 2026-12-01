@@ -141,7 +141,8 @@ We replay July 2010 to August 2026, rebuilding every quarter with only what was 
 
 **KEY POINTS**  
 • Max Sharpe and min CVaR here use a neutral return assumption; with our forecasts they did no better.  
-• Risk parity: about 4.5% a year after inflation, volatility 7.8%, traded about 33% a year.
+• Risk parity: about 4.5% a year after inflation, volatility 7.8%, traded about 33% a year.  
+• Forward test, built on 2007–16 only, then run through 2016–26 (2020 and 2022 included): risk parity 8.2% a year, worst drop −14.1%. Max Sharpe and min CVaR, with forecasts known in 2016: 7.8–8.1%, worst drop −17.3%.
 
 **FROM** build_portfolios.
 
