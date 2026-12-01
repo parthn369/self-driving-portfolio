@@ -1,0 +1,14 @@
+{
+  "method": "max_entropy",
+  "label": "Max entropy",
+  "proposal": {
+    "gap": "The set has no forecast-aware, diversification-seeking method: the diversified candidates (Equal weight, Risk parity) ignore expected returns, while the forecast-based candidates (Max Sharpe, Min CVaR) are highly concentrated (effective bets 1.7\u20132.5). Nothing uses return views while deliberately spreading weights broadly.",
+    "method": "max_entropy",
+    "why": "Max entropy uses forecasts only as an expected-Sharpe floor and otherwise maximizes Shannon entropy, forcing weights to be as even as possible. This fills the empty cell between risk-only diversification and forecast-based concentration, giving a broadly diversified portfolio that still reflects our return views.",
+    "expected_weakness": "Entropy maximization can override risk efficiency, holding low-conviction assets just to keep weights even, which may push volatility or tracking error toward the 12%/6% limits and dilute expected real return below CPI+3\u20134% or worsen tail risk versus Min CVaR.",
+    "what_would_prove_it_wrong": "Committee evidence showing max entropy\u2019s effective bets stay low (the Sharpe constraint binds and it collapses toward Max Sharpe/Min CVaR concentration), or its volatility/tracking error exceeds policy limits, or its expected real return falls materially below CPI+3\u20134% with worse CVaR than the current set."
+  },
+  "note": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 34s, 1954 in / 3274 out tokens)",
+  "dry_run": false,
+  "cma_judge": "judged by nvidia/nemotron-3.5-super-vl:free, bounded judge, one call per asset (13/13 succeeded)"
+}

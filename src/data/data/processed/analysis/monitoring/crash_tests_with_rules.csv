@@ -1,0 +1,21 @@
+,,,total_return,max_drawdown,de_risk_events
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Equal weight,no rules,-0.16604431624735838,-0.3669166916580828,0.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Equal weight,drawdown rules,-0.1701201320982979,-0.3054847427387677,1.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Risk parity,no rules,-0.061560525228557816,-0.2702235092972939,0.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Risk parity,drawdown rules,-0.08567852322870184,-0.255440091269434,1.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min variance,no rules,-0.034771659195200755,-0.20157048840785352,0.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min variance,drawdown rules,-0.034771659195200755,-0.20157048840785352,1.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Max Sharpe,no rules,-0.11037860515459808,-0.39298676792460574,0.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Max Sharpe,drawdown rules,-0.14676911731341014,-0.3358741415513541,1.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min CVaR,no rules,-0.12213959388460383,-0.2560407392061562,0.0
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min CVaR,drawdown rules,-0.13963730638144667,-0.2407283145065947,1.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Equal weight,no rules,1.4611869624310954,-0.17564138277693764,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Equal weight,drawdown rules,1.4611869624310954,-0.17564138277693764,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Risk parity,no rules,1.1928927162467504,-0.14106872128963233,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Risk parity,drawdown rules,1.1928927162467504,-0.14106872128963233,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min variance,no rules,0.7991537484586697,-0.13157738477108305,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min variance,drawdown rules,0.7991537484586697,-0.13157738477108305,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Max Sharpe,no rules,0.995917337517882,-0.16237174252147235,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Max Sharpe,drawdown rules,0.995917337517882,-0.16237174252147235,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min CVaR,no rules,1.16631149014259,-0.17029982149788425,0.0
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min CVaR,drawdown rules,1.16631149014259,-0.17029982149788425,0.0

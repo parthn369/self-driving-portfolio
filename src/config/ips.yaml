@@ -56,3 +56,9 @@ benchmark:                   # 60/40 built from the universe; used for tracking 
 process:
   review_frequency: quarterly
   rebalance_drift_trigger: 0.05        # off-cycle rebalance if any asset drifts ±5 points
+  drawdown_review: -0.15               # flag a risk review at 15% below the portfolio's peak (CRO condition)
+  drawdown_derisk: -0.20               # move to the Min Variance portfolio at 20% below the peak (CRO condition)
+  drawdown_recover: -0.10              # return to the chosen portfolio once the loss is back to -10%
+                                       # Tested in analysis/monitoring_rules_test.ipynb: never fired in
+                                       # 2010-26; in an unseen 2008 it cut Risk Parity's worst drawdown
+                                       # from -27.0% to -25.5% for 2.4 points of return.

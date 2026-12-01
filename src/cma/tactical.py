@@ -295,6 +295,30 @@ def mix_forecasts(returns, sm, share=0.30, halflife=36, sharpe_prior=0.30):
     return pd.DataFrame(out).T[assets]
 
 
+TREND_K = 0.5   # trend tilt: weight x 1.5 after a positive 12-month excess return, x 0.5 after a negative one
+
+
+def trend_signal(returns, t, months=12):
+    """+1 / -1 / 0 per asset: sign of its excess return over cash in the `months` up to t
+    (time-series momentum, Moskowitz, Ooi & Pedersen 2012). Cash gets 0."""
+    x = returns.drop(columns=CASH).sub(returns[CASH], axis=0).loc[:t].iloc[-months:]
+    s = np.sign(x.sum()).where(x.notna().all(), 0.0)
+    return s.reindex(returns.columns).fillna(0.0)
+
+
+def trend_tilt(weights, signal, ips, cov, k=TREND_K):
+    """Scale each asset's weight by (1 + k x trend sign), then take the nearest portfolio
+    that meets every IPS hard rule (same solver as equal weight). Symmetric: it adds to
+    whatever has been rising and cuts whatever has been falling, US large cap or not."""
+    from . import portfolio as P
+    assets = list(weights.index)
+    target = weights.values * (1 + k * signal.reindex(assets).fillna(0.0).values)
+    target = target / target.sum()
+    w = P._solve(lambda v: ((v - target) ** 2).sum(), ips, assets, np.asarray(cov),
+                 jac=lambda v: 2 * (v - target), x0=target)
+    return pd.Series(w, index=assets)
+
+
 def forward_excess(excess, horizon=HORIZON):
     """Annualised excess return over the `horizon` months AFTER each month."""
     fwd = excess.rolling(horizon, min_periods=horizon).sum().shift(-horizon)

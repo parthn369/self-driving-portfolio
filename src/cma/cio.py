@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from cma import llm
+from cma import monitor as M
 from cma import portfolio as P
 from cma.review import GROUPS, short
 
@@ -35,7 +36,7 @@ MIN_SLICE = 0.05          # a candidate holding below 5% of the blend is dropped
 LABELS = {**P.LABELS, "final": "CIO final"}
 
 CIO_PROMPT = """You are the Chief Investment Officer of a long-only multi-asset fund with a \
-10-year horizon. Five candidate portfolios were built by different construction methods \
+10-year horizon. The candidate portfolios were built by different construction methods \
 from the same capital market assumptions. You receive: the macro view, each candidate's \
 risk report (weights, expected return and risk, tail loss, concentration, crash tests on \
 periods it was NOT built from, walk-forward results of its method, red flags from code), \
@@ -152,9 +153,9 @@ def decide(review, weights, ips, cov, macro_view, provider="openrouter", model=N
                            "portfolio to choose from. Revisit the CMAs or the IPS.")
     labels = [P.LABELS[m] for m in eligible]
     by_label = dict(zip(labels, eligible))
-    data, note = llm.structured(CIO_PROMPT, "Committee file:\n" + json.dumps(
+    data, note = llm.structured_with_backup(CIO_PROMPT, "Committee file:\n" + json.dumps(
         _payload(review, macro_view, eligible), indent=1, default=str),
-        _schema(labels), provider=provider, model=model, max_tokens=6000)
+        _schema(labels), provider=provider, model=model, max_tokens=12000)
     text = {k: None for k in ["rationale", "main_risks", "strongest_argument_against",
                               "what_would_change_our_mind"]}
     blend, source = {}, None
@@ -186,7 +187,9 @@ def decide(review, weights, ips, cov, macro_view, provider="openrouter", model=N
         w = blend_weights(weights, blend)
         broken = P.hard_violations(w.values, ips, assets, S)
     return {"blend": blend, "weights": w, "source": source, "hard_violations": broken,
-            "followed_vote": max(blend, key=blend.get) == review["winner"], "notes": notes, **text}
+            "followed_vote": max(blend, key=blend.get) == review["winner"], "notes": notes,
+            "cio_model": llm.model_of(note) if data is not None else None,
+            "cio_backup_used": "[backup used" in (note or ""), **text}
 
 
 # ------------------------------------------------------------------ final checks
@@ -195,7 +198,8 @@ def blend_stress(blend, ips, mu, rf, history):
     """Crash test of the blend on months it was NOT built from: every candidate is
     rebuilt without the test window (portfolio.out_of_sample_stress) and the same
     blend of those rebuilt portfolios is held through the test window."""
-    _, split_weights = P.out_of_sample_stress(ips, mu, rf, history)
+    methods = list(dict.fromkeys([*P.METHODS, *blend]))     # includes a researcher candidate if held
+    _, split_weights = P.out_of_sample_stress(ips, mu, rf, history, methods=methods)
     rows = []
     for key, W in split_weights.items():
         missing = [m for m in blend if m not in W.columns]
@@ -225,6 +229,9 @@ def final_check(decision, mu, cov, rf, inflation, ips, history):
         dd = float(st["test_max_drawdown"].min()) if len(st) else None
         s["oos_max_drawdown"] = dd
         out[name] = {"stats": s, "ips": P.ips_report(w.values, s, ips, assets, S, drawdown=dd)}
+    # monthly monitoring report: today's weights replayed over the last 36 months
+    out["monitoring"] = M.check(decision["weights"].reindex(assets).fillna(0), ips, cov,
+                                history[assets], peak_window=36)
     return out
 
 
@@ -232,6 +239,24 @@ def final_check(decision, mu, cov, rf, inflation, ips, history):
 
 def _pct(x, d=1):
     return "n/a" if x is None or pd.isna(x) else f"{x:.{d}%}"
+
+
+def _committee_lines(review, decision):
+    """One memo line naming the model family behind each committee role (mixed runs)."""
+    com = review.get("committee")
+    if not com:
+        return []
+    if not com.get("mixed"):
+        if (review.get("inputs") or {}).get("committee") == "mixed":
+            return ["", "Committee models: a mixed committee was requested, but every ballot came from one "
+                        "model family (the other models failed and the single-model backup answered)."]
+        return []
+    from cma.review import family
+    ans = com["answered"]
+    peers = "; ".join(f"{P.LABELS[m]} {family(x)}" for m, x in ans["peer"].items())
+    cio = family(decision.get("cio_model")) if decision.get("cio_model") else "rule (no AI answer)"
+    return ["", f"Committee models (mixed): CRO {family(ans['cro'])}; reviewers {peers}; CIO {cio}."
+            + (" The CIO call fell back to the single-model setup." if decision.get("cio_backup_used") else "")]
 
 
 def board_memo(decision, check, review, weights, cma_table, macro_view, ips, meta):
@@ -253,7 +278,8 @@ def board_memo(decision, check, review, weights, cma_table, macro_view, ips, met
          f"Decided by: {decision['source']}. "
          + ("This follows the committee vote" if decision["followed_vote"] else "This departs from the committee vote")
          + f" (vote winner: {P.LABELS.get(review['winner'], review['winner'])}; "
-           f"{review['ballots_counted']} of 5 ballots counted).",
+           f"{review['ballots_counted']} of {len(review.get('peer_notes') or {}) or 5} ballots counted).",
+         *_committee_lines(review, decision),
          "", decision["rationale"] or "_No written rationale: the decision was made by rule._", "",
          "## Final weights", "",
          "| Asset | Final | 60/40 | Active | Expected return (10y) | Confidence |", "|---|---|---|---|---|---|"]
@@ -318,9 +344,19 @@ def board_memo(decision, check, review, weights, cma_table, macro_view, ips, met
             L += ["", f"## {title}", "", decision[key]]
     if decision["notes"]:
         L += ["", "## Process notes", ""] + [f"- {n}" for n in decision["notes"]]
-    L += ["", "## Next review", "",
-          f"{ips['process']['review_frequency'].capitalize()}, or sooner if any asset drifts more than "
-          f"{ips['process']['rebalance_drift_trigger']:.0%} from its target weight.", "",
+    rules = M.rules_from_ips(ips)
+    L += ["", "## Monitoring between reviews", "",
+          f"Full review {ips['process']['review_frequency']}. Between reviews: rebalance if any asset drifts more "
+          f"than {rules['drift'] * 100:.0f} points from target; flag a risk review at {rules['dd_review']:.0%} from the peak; "
+          f"move to the Min Variance portfolio at {rules['dd_derisk']:.0%}, and return once the loss has "
+          f"recovered to {rules['dd_recover']:.0%}."]
+    mon = check.get("monitoring")
+    if mon is not None:
+        L += ["", "Today's readings (drawdown and realised volatility replay these weights over the last 36 months):", "",
+              "| Check | Limit | Reading | Status |", "|---|---|---|---|"]
+        L += [f"| {r.check} | {r.limit} | {r.reading} | {'**' + r.status + '**' if r.status != 'ok' else 'ok'} |"
+              for r in mon.itertuples()]
+    L += ["",
           "_All numbers in this memo are computed in code from the capital market assumptions and the return "
           "history. Only the reasoning text is written by the AI._"]
     return "\n".join(L) + "\n"

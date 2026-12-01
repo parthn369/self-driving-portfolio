@@ -1,0 +1,6 @@
+,borda_points,first_place_votes,avg_score,cro_verdict,eligible,rank
+risk_parity,12,4,7.25,approve_with_conditions,True,1
+min_cvar,8,1,5.5,approve_with_conditions,True,2
+min_variance,7,0,6.0,approve_with_conditions,True,3
+equal_weight,3,0,5.0,approve_with_conditions,True,4
+max_sharpe,0,0,4.25,approve_with_conditions,True,5

@@ -1,0 +1,8 @@
+check,limit,reading,status
+"Hard rules (caps, groups, tracking error)",all pass,all pass,ok
+Largest drift from target,<= 5%,0.0%,ok
+Drawdown from peak (review),> -15%,0.0%,ok
+Drawdown from peak (de-risk),> -20%,0.0%,ok
+Expected volatility,8% to 12%,8.6%,ok
+"Realised volatility, last 12 months",8% to 12%,6.5%,outside band
+Tracking error vs benchmark,<= 6% (warn at 5%),3.5%,ok

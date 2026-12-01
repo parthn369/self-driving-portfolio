@@ -352,6 +352,21 @@ def llm_judge(entries, blends, macro_view, provider="ollama", model=None, mode="
                 notes.append(note)
                 print(f"  {short:16s} {decision['final_expected_return']:.2%}  "
                       f"({decision['confidence']})", flush=True)
+    # Free reasoning models sometimes use up their output budget thinking and return no
+    # answer; the same call often succeeds the second time. Retry each failure once, one at
+    # a time, before falling back to the Python blend.
+    for asset in [a for a, why in failures.items() if "unavailable" not in why]:
+        short = asset.replace("_RETURN_PCT", "")
+        print(f"  {short:16s} retrying once...", flush=True)
+        _, decision, note = work(asset)
+        if decision is not None:
+            failures.pop(asset)
+            decisions[asset] = decision
+            notes.append(note)
+            print(f"  {short:16s} {decision['final_expected_return']:.2%}  ({decision['confidence']})", flush=True)
+        else:
+            failures[asset] = note
+            print(f"  {short:16s} FAILED again — {note}", flush=True)
     if not decisions:
         return None, "every judge call failed: " + "; ".join(sorted(set(failures.values())))[:300]
     for asset, why in failures.items():           # fall back to the Python blend for that asset

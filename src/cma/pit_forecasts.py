@@ -22,8 +22,12 @@ Those were fitted only on 10-year outcomes that finished by April 2007, so they
 are information an investor at any rebalance date (2010 onward) already had.
 
 Limitations (reported in `notes`):
-  * Shiller valuation and yield data end in Sep 2024: later months carry the last
-    forecast forward (at most 23 months).
+  * If the Shiller valuation and yield data end before the return data, later
+    months carry the last forecast forward (at most 24 months). With the
+    Nov 2026 Shiller file nothing is carried forward.
+  * Expected inflation (added to the US equity and gold forecasts) is the 10-year
+    breakeven from 2003, as in the live system; trailing 5-year CPI before that
+    (see backtest.expected_inflation).
   * The AI judges are not replayed (hundreds of calls, and the models already know
     how 2007-2026 turned out): this is the evidence-based blend they start from.
 """

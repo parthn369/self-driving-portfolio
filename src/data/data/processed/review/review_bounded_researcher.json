@@ -1,0 +1,785 @@
+{
+  "report": {
+    "equal_weight": {
+      "weights_pct": {
+        "CASH": 7.7,
+        "COMMODITIES": 7.7,
+        "EM": 7.7,
+        "GOLD": 7.7,
+        "INTL_DEVELOPED": 7.7,
+        "REITS": 7.7,
+        "US_GROWTH": 7.7,
+        "US_HY": 7.7,
+        "US_IG": 7.7,
+        "US_LARGE_CAP": 7.7,
+        "US_SMALL_CAP": 7.7,
+        "US_TREASURY": 7.7,
+        "US_VALUE": 7.7
+      },
+      "groups_pct": {
+        "US stocks": 30.8,
+        "Intl + EM stocks": 15.4,
+        "Treasuries": 7.7,
+        "Credit": 15.4,
+        "Real assets": 23.1,
+        "Cash": 7.7
+      },
+      "expected_return": 0.062,
+      "expected_real_return": 0.0375,
+      "volatility": 0.1121,
+      "sharpe": 0.23,
+      "tracking_error_vs_60_40": 0.028,
+      "worst_5pct_month_avg_loss_cvar": 0.0771,
+      "effective_bets": 9.5,
+      "largest_holding": "CASH 8%",
+      "crash_test_unseen_2008_max_drawdown": -0.366,
+      "crash_test_unseen_2016_26_max_drawdown": -0.176,
+      "replay_covid_feb_mar_2020_in_sample": -0.164,
+      "replay_2022_in_sample": -0.098,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "max_drawdown (out-of-sample stress)"
+      ],
+      "red_flags": [
+        "misses soft target: max_drawdown (out-of-sample stress)"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.088,
+        "volatility": 0.0994,
+        "sharpe": 0.76,
+        "max_drawdown": -0.169
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.088,
+        "volatility": 0.0994,
+        "sharpe": 0.76,
+        "max_drawdown": -0.169
+      }
+    },
+    "risk_parity": {
+      "weights_pct": {
+        "COMMODITIES": 7.3,
+        "EM": 4.1,
+        "GOLD": 9.2,
+        "INTL_DEVELOPED": 5.4,
+        "REITS": 4.5,
+        "US_GROWTH": 5.0,
+        "US_HY": 8.5,
+        "US_IG": 13.8,
+        "US_LARGE_CAP": 5.8,
+        "US_SMALL_CAP": 4.6,
+        "US_TREASURY": 26.7,
+        "US_VALUE": 5.1
+      },
+      "groups_pct": {
+        "US stocks": 20.5,
+        "Intl + EM stocks": 9.5,
+        "Treasuries": 26.7,
+        "Credit": 22.3,
+        "Real assets": 21.0,
+        "Cash": 0.0
+      },
+      "expected_return": 0.0599,
+      "expected_real_return": 0.0355,
+      "volatility": 0.0855,
+      "sharpe": 0.25,
+      "tracking_error_vs_60_40": 0.0351,
+      "worst_5pct_month_avg_loss_cvar": 0.0563,
+      "effective_bets": 11.7,
+      "largest_holding": "US_TREASURY 27%",
+      "crash_test_unseen_2008_max_drawdown": -0.27,
+      "crash_test_unseen_2016_26_max_drawdown": -0.141,
+      "replay_covid_feb_mar_2020_in_sample": -0.109,
+      "replay_2022_in_sample": -0.1,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "max_drawdown (out-of-sample stress)"
+      ],
+      "red_flags": [
+        "misses soft target: max_drawdown (out-of-sample stress)"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.0733,
+        "volatility": 0.0782,
+        "sharpe": 0.76,
+        "max_drawdown": -0.144
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.0733,
+        "volatility": 0.0782,
+        "sharpe": 0.76,
+        "max_drawdown": -0.144
+      }
+    },
+    "min_variance": {
+      "weights_pct": {
+        "CASH": 15.0,
+        "COMMODITIES": 0.6,
+        "GOLD": 1.3,
+        "INTL_DEVELOPED": 2.6,
+        "US_IG": 18.0,
+        "US_LARGE_CAP": 27.4,
+        "US_TREASURY": 35.0
+      },
+      "groups_pct": {
+        "US stocks": 27.4,
+        "Intl + EM stocks": 2.6,
+        "Treasuries": 35.0,
+        "Credit": 18.0,
+        "Real assets": 2.0,
+        "Cash": 15.0
+      },
+      "expected_return": 0.0572,
+      "expected_real_return": 0.0328,
+      "volatility": 0.0616,
+      "sharpe": 0.27,
+      "tracking_error_vs_60_40": 0.0476,
+      "worst_5pct_month_avg_loss_cvar": 0.0384,
+      "effective_bets": 2.2,
+      "largest_holding": "US_TREASURY 35%",
+      "crash_test_unseen_2008_max_drawdown": -0.201,
+      "crash_test_unseen_2016_26_max_drawdown": -0.131,
+      "replay_covid_feb_mar_2020_in_sample": -0.069,
+      "replay_2022_in_sample": -0.094,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "volatility_band"
+      ],
+      "red_flags": [
+        "concentrated: 2.2 effective bets",
+        "US_LARGE_CAP is 27% of the portfolio",
+        "misses soft target: volatility_band"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.0623,
+        "volatility": 0.0557,
+        "sharpe": 0.86,
+        "max_drawdown": -0.159
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.0623,
+        "volatility": 0.0557,
+        "sharpe": 0.86,
+        "max_drawdown": -0.159
+      }
+    },
+    "max_sharpe": {
+      "weights_pct": {
+        "EM": 16.3,
+        "US_IG": 35.0,
+        "US_TREASURY": 17.1,
+        "US_VALUE": 31.6
+      },
+      "groups_pct": {
+        "US stocks": 31.6,
+        "Intl + EM stocks": 16.3,
+        "Treasuries": 17.1,
+        "Credit": 35.0,
+        "Real assets": 0.0,
+        "Cash": 0.0
+      },
+      "expected_return": 0.0703,
+      "expected_real_return": 0.0456,
+      "volatility": 0.1049,
+      "sharpe": 0.32,
+      "tracking_error_vs_60_40": 0.0253,
+      "worst_5pct_month_avg_loss_cvar": 0.0682,
+      "effective_bets": 2.5,
+      "largest_holding": "US_IG 35%",
+      "crash_test_unseen_2008_max_drawdown": -0.373,
+      "crash_test_unseen_2016_26_max_drawdown": -0.16,
+      "replay_covid_feb_mar_2020_in_sample": -0.157,
+      "replay_2022_in_sample": -0.096,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "max_drawdown (out-of-sample stress)"
+      ],
+      "red_flags": [
+        "concentrated: 2.5 effective bets",
+        "US_IG is 35% of the portfolio",
+        "misses soft target: max_drawdown (out-of-sample stress)"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.0774,
+        "volatility": 0.0906,
+        "sharpe": 0.71,
+        "max_drawdown": -0.15
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.0802,
+        "volatility": 0.0984,
+        "sharpe": 0.69,
+        "max_drawdown": -0.172
+      }
+    },
+    "min_cvar": {
+      "weights_pct": {
+        "CASH": 6.1,
+        "EM": 35.0,
+        "GOLD": 6.3,
+        "US_GROWTH": 6.7,
+        "US_IG": 10.9,
+        "US_TREASURY": 35.0
+      },
+      "groups_pct": {
+        "US stocks": 6.7,
+        "Intl + EM stocks": 35.0,
+        "Treasuries": 35.0,
+        "Credit": 10.9,
+        "Real assets": 6.3,
+        "Cash": 6.1
+      },
+      "expected_return": 0.0628,
+      "expected_real_return": 0.0383,
+      "volatility": 0.1049,
+      "sharpe": 0.25,
+      "tracking_error_vs_60_40": 0.0557,
+      "worst_5pct_month_avg_loss_cvar": 0.0547,
+      "effective_bets": 1.7,
+      "largest_holding": "EM 35%",
+      "crash_test_unseen_2008_max_drawdown": -0.255,
+      "crash_test_unseen_2016_26_max_drawdown": -0.169,
+      "replay_covid_feb_mar_2020_in_sample": -0.077,
+      "replay_2022_in_sample": -0.136,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "max_drawdown (out-of-sample stress)"
+      ],
+      "red_flags": [
+        "concentrated: 1.7 effective bets",
+        "EM is 35% of the portfolio",
+        "tracking error 5.6% close to the 6% limit",
+        "misses soft target: max_drawdown (out-of-sample stress)"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.0824,
+        "volatility": 0.0946,
+        "sharpe": 0.73,
+        "max_drawdown": -0.182
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.0809,
+        "volatility": 0.0949,
+        "sharpe": 0.72,
+        "max_drawdown": -0.184
+      }
+    },
+    "max_entropy": {
+      "weights_pct": {
+        "CASH": 7.6,
+        "COMMODITIES": 8.0,
+        "EM": 8.4,
+        "GOLD": 4.6,
+        "INTL_DEVELOPED": 7.5,
+        "REITS": 8.2,
+        "US_GROWTH": 6.4,
+        "US_HY": 8.0,
+        "US_IG": 9.0,
+        "US_LARGE_CAP": 7.0,
+        "US_SMALL_CAP": 7.8,
+        "US_TREASURY": 9.0,
+        "US_VALUE": 8.5
+      },
+      "groups_pct": {
+        "US stocks": 29.7,
+        "Intl + EM stocks": 15.9,
+        "Treasuries": 9.0,
+        "Credit": 16.9,
+        "Real assets": 20.9,
+        "Cash": 7.6
+      },
+      "expected_return": 0.0638,
+      "expected_real_return": 0.0392,
+      "volatility": 0.1117,
+      "sharpe": 0.25,
+      "tracking_error_vs_60_40": 0.0265,
+      "worst_5pct_month_avg_loss_cvar": 0.0777,
+      "effective_bets": 9.3,
+      "largest_holding": "US_TREASURY 9%",
+      "crash_test_unseen_2008_max_drawdown": -0.369,
+      "crash_test_unseen_2016_26_max_drawdown": -0.163,
+      "replay_covid_feb_mar_2020_in_sample": -0.166,
+      "replay_2022_in_sample": -0.1,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "max_drawdown (out-of-sample stress)"
+      ],
+      "red_flags": [
+        "misses soft target: max_drawdown (out-of-sample stress)"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.088,
+        "volatility": 0.0994,
+        "sharpe": 0.76,
+        "max_drawdown": -0.169
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.0845,
+        "volatility": 0.093,
+        "sharpe": 0.77,
+        "max_drawdown": -0.174
+      }
+    },
+    "benchmark": {
+      "weights_pct": {
+        "EM": 5.0,
+        "INTL_DEVELOPED": 10.0,
+        "US_IG": 15.0,
+        "US_LARGE_CAP": 45.0,
+        "US_TREASURY": 25.0
+      },
+      "groups_pct": {
+        "US stocks": 45.0,
+        "Intl + EM stocks": 15.0,
+        "Treasuries": 25.0,
+        "Credit": 15.0,
+        "Real assets": 0.0,
+        "Cash": 0.0
+      },
+      "expected_return": 0.0628,
+      "expected_real_return": 0.0383,
+      "volatility": 0.1049,
+      "sharpe": 0.25,
+      "tracking_error_vs_60_40": 0.0,
+      "worst_5pct_month_avg_loss_cvar": 0.0691,
+      "effective_bets": 2.1,
+      "largest_holding": "US_LARGE_CAP 45%",
+      "crash_test_unseen_2008_max_drawdown": -0.347,
+      "crash_test_unseen_2016_26_max_drawdown": -0.178,
+      "replay_covid_feb_mar_2020_in_sample": -0.144,
+      "replay_2022_in_sample": -0.118,
+      "hard_rule_violations": [],
+      "soft_targets_missed": [
+        "max_drawdown (out-of-sample stress)"
+      ],
+      "red_flags": [
+        "concentrated: 2.1 effective bets",
+        "US_LARGE_CAP is 45% of the portfolio",
+        "misses soft target: max_drawdown (out-of-sample stress)"
+      ],
+      "method_backtest_2010_26_neutral": {
+        "return": 0.0942,
+        "volatility": 0.093,
+        "sharpe": 0.86,
+        "max_drawdown": -0.179
+      },
+      "method_backtest_2010_26_our_forecasts": {
+        "return": 0.0942,
+        "volatility": 0.093,
+        "sharpe": 0.86,
+        "max_drawdown": -0.179
+      }
+    }
+  },
+  "cro": {
+    "verdicts": {
+      "equal_weight": {
+        "portfolio": "Equal weight",
+        "verdict": "approve_with_conditions",
+        "concerns": "2008 unseen max drawdown -36.6% breaches -25% soft target; CVaR 7.71% exceeds benchmark 6.91%; in-sample COVID replay -16.4%",
+        "conditions": "Add drawdown hedge or reduce risky-asset allocation; cap monthly CVaR at 8% and review stress results quarterly.",
+        "source": "CRO agent"
+      },
+      "risk_parity": {
+        "portfolio": "Risk parity",
+        "verdict": "approve_with_conditions",
+        "concerns": "2008 unseen max drawdown -27% slightly breaches -25% soft target; expected real return 3.55% at low end of CPI+3-4%; volatility 8.55% near lower band",
+        "conditions": "Enforce explicit drawdown limit; confirm return target is achievable or formally accept lower real return.",
+        "source": "CRO agent"
+      },
+      "min_variance": {
+        "portfolio": "Min variance",
+        "verdict": "approve_with_conditions",
+        "concerns": "Volatility 6.16% below 8-12% band; concentrated 2.2 effective bets with US_Large_Cap 27%; expected real return 3.28% may not meet CPI+3-4%",
+        "conditions": "Raise risk budget to bring volatility into 8-12% range or document lower-return mandate; monitor concentration.",
+        "source": "CRO agent"
+      },
+      "max_sharpe": {
+        "portfolio": "Max Sharpe",
+        "verdict": "reject",
+        "concerns": "2008 unseen max drawdown -37.3% far beyond -25% soft target; concentrated 2.5 effective bets with US_IG 35%; in-sample COVID replay -15.7%",
+        "conditions": "Rejected \u2014 no conditions.",
+        "source": "CRO agent"
+      },
+      "min_cvar": {
+        "portfolio": "Min CVaR",
+        "verdict": "reject",
+        "concerns": "EM 35% single-asset concentration; effective bets only 1.7; tracking error 5.57% close to 6% hard limit; 2008 drawdown -25.5% breaches soft target",
+        "conditions": "Rejected \u2014 no conditions.",
+        "source": "CRO agent"
+      },
+      "max_entropy": {
+        "portfolio": "Max entropy",
+        "verdict": "approve_with_conditions",
+        "concerns": "2008 unseen max drawdown -36.9% breaches -25% soft target; CVaR 7.77% highest among candidates; in-sample COVID replay -16.6%",
+        "conditions": "Add drawdown protection/hedging; cap tail-loss exposure and review stress results quarterly.",
+        "source": "CRO agent"
+      }
+    },
+    "overall": "Four candidates pass hard rules but miss drawdown soft targets; approve Equal weight, Risk parity, Min variance, and Max entropy with conditions. Reject Max Sharpe and Min CVaR for severe concentration and stress-drawdown failures.",
+    "note": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 35s, 4939 in / 4278 out tokens)"
+  },
+  "peer": {
+    "equal_weight": {
+      "reviews": {
+        "risk_parity": {
+          "strength": "Most diversified candidate with 11.7 effective bets and no dominant holding (largest is US Treasuries at 27%), while keeping tracking error low at 3.51% and volatility inside the 8-12% band at 8.55%.",
+          "weakness": "Unseen 2008 crash test max drawdown of -27% breaches the -25% soft target, and expected real return of 3.55% is at the low end of CPI+3-4%.",
+          "score": 8
+        },
+        "min_cvar": {
+          "strength": "Expected real return of 3.83% and volatility of 10.49% sit inside policy targets, with a solid neutral backtest return of 8.24%.",
+          "weakness": "Extremely concentrated with only 1.7 effective bets and a 35% EM single-asset weight; tracking error is 5.57%, close to the 6% limit, and unseen 2008 drawdown is -25.5%.",
+          "score": 3
+        },
+        "min_variance": {
+          "strength": "Very defensive with the best tail protection (CVaR 3.84%) and an unseen 2008 drawdown of just -20.1%, well inside the -25% limit.",
+          "weakness": "Volatility of 6.16% is below the 8-12% band and expected real return of 3.28% may not meet CPI+3-4%, with only 2.2 effective bets.",
+          "score": 5
+        },
+        "max_sharpe": {
+          "strength": "Strong expected return profile (7.03% nominal, 4.56% real) and low tracking error of 2.53% with a reasonable Sharpe of 0.32.",
+          "weakness": "Unseen 2008 crash test max drawdown of -37.3% far exceeds the -25% soft target, and the portfolio is concentrated with only 2.5 effective bets and US_IG at 35%.",
+          "score": 2
+        },
+        "max_entropy": {
+          "strength": "Well-diversified across 13 assets with 9.3 effective bets and no holding above 9%, meeting return (3.92% real) and volatility (11.17%) targets with low tracking error of 2.65%.",
+          "weakness": "Unseen 2008 crash test max drawdown of -36.9% breaches the -25% soft target, and CVaR of 7.77% is the highest among candidates.",
+          "score": 6
+        }
+      },
+      "ranking": [
+        "risk_parity",
+        "max_entropy",
+        "min_variance",
+        "min_cvar",
+        "max_sharpe"
+      ],
+      "labels": {
+        "Portfolio A": "risk_parity",
+        "Portfolio B": "min_cvar",
+        "Portfolio C": "min_variance",
+        "Portfolio D": "max_sharpe",
+        "Portfolio E": "max_entropy"
+      }
+    },
+    "risk_parity": {
+      "reviews": {
+        "max_entropy": {
+          "strength": "Best diversification (9.3 effective bets, max holding 9%) with real return 3.92%, volatility 11.17%, and tracking error 2.65% all inside policy targets.",
+          "weakness": "2008 unseen max drawdown of -36.9% breaches the -25% soft target, and CVaR of 7.77% is the highest among candidates.",
+          "score": 6
+        },
+        "equal_weight": {
+          "strength": "Maximum diversification (9.5 effective bets, equal 7.7% weights) with real return 3.75% in the CPI+3-4% range and tracking error only 2.8%.",
+          "weakness": "2008 unseen max drawdown of -36.6% breaches the -25% soft target, and equal weighting still produces CVaR of 7.71% above the benchmark.",
+          "score": 5
+        },
+        "min_variance": {
+          "strength": "Lowest risk profile: 6.16% volatility, -20.1% 2008 drawdown, and 3.84% CVaR, with tracking error 4.76% inside the 6% limit.",
+          "weakness": "Volatility of 6.16% is below the 8-12% band and expected real return of 3.28% may miss CPI+3-4%, with only 2.2 effective bets.",
+          "score": 5
+        },
+        "max_sharpe": {
+          "strength": "Highest expected return (7.03%) and real return (4.56%) with best Sharpe (0.32) and low tracking error (2.53%).",
+          "weakness": "US_IG is 35% with only 2.5 effective bets, zero real assets, and 2008 drawdown of -37.3% far beyond -25%.",
+          "score": 4
+        },
+        "min_cvar": {
+          "strength": "Matches benchmark return (6.28%) and volatility (10.49%) with real return 3.83% in target and tracking error 5.57% just under the cap.",
+          "weakness": "EM is 35% of the portfolio with only 1.7 effective bets, and 2008 drawdown of -25.5% breaches the -25% soft target.",
+          "score": 3
+        }
+      },
+      "ranking": [
+        "max_entropy",
+        "equal_weight",
+        "min_variance",
+        "max_sharpe",
+        "min_cvar"
+      ],
+      "labels": {
+        "Portfolio A": "min_variance",
+        "Portfolio B": "min_cvar",
+        "Portfolio C": "max_entropy",
+        "Portfolio D": "equal_weight",
+        "Portfolio E": "max_sharpe"
+      }
+    },
+    "min_variance": {
+      "reviews": {
+        "risk_parity": {
+          "strength": "Calmest and most diversified option: lowest volatility (8.55%), best 2016-26 drawdown (-14.1%), 11.7 effective bets, CVaR 5.63%, and tracking error 3.51% while meeting return and volatility bands.",
+          "weakness": "2008 max drawdown of -27% slightly breaches the -25% soft target, and expected real return of 3.55% sits at the low end of the CPI+3-4% range.",
+          "score": 7
+        },
+        "min_cvar": {
+          "strength": "Meets return (6.28%), volatility (10.49%), and tracking error (5.57%) targets with the best tail resilience of the concentrated portfolios\u2014CVaR 5.47% and COVID drawdown only -7.7%.",
+          "weakness": "Extreme concentration: EM is 35% and effective bets only 1.7, while the 2008 max drawdown of -25.5% breaches the -25% capital-protection soft target.",
+          "score": 5
+        },
+        "max_entropy": {
+          "strength": "Well diversified (9.3 effective bets, largest holding just 9%) with low tracking error (2.65%) and expected returns on target (6.38% nominal, 3.92% real).",
+          "weakness": "Weak capital protection in stress: 2008 max drawdown -36.9%, COVID replay -16.6%, and the highest CVaR among candidates at 7.77%.",
+          "score": 5
+        },
+        "equal_weight": {
+          "strength": "Maximum forecast-error robustness through near-equal weighting (13 assets, 9.5 effective bets, largest holding 8%) with low tracking error (2.8%).",
+          "weakness": "Poor crisis performance despite diversification: 2008 max drawdown -36.6%, CVaR 7.71% above the benchmark, and COVID replay -16.4%.",
+          "score": 4
+        },
+        "max_sharpe": {
+          "strength": "Highest expected return (7.03%) and real return (4.56%) with low tracking error (2.53%) and CVaR 6.82% slightly below the benchmark.",
+          "weakness": "Concentrated (2.5 effective bets, US_IG 35%) with the worst 2008 crash test at -37.3% and a -15.7% COVID replay, failing capital protection.",
+          "score": 3
+        }
+      },
+      "ranking": [
+        "risk_parity",
+        "min_cvar",
+        "max_entropy",
+        "equal_weight",
+        "max_sharpe"
+      ],
+      "labels": {
+        "Portfolio A": "min_cvar",
+        "Portfolio B": "max_entropy",
+        "Portfolio C": "max_sharpe",
+        "Portfolio D": "risk_parity",
+        "Portfolio E": "equal_weight"
+      }
+    },
+    "max_sharpe": {
+      "reviews": {
+        "max_entropy": {
+          "strength": "Highly diversified with 9.3 effective bets and no holding above 9%, while keeping volatility at 11.17% inside the 8-12% band and tracking error low at 2.65%.",
+          "weakness": "2008 unseen max drawdown of -36.9% far breaches the -25% limit, and CVaR of 7.77% is the highest among all candidates.",
+          "score": 6
+        },
+        "min_cvar": {
+          "strength": "Strong recent stress resilience (COVID replay -7.7%, CVaR 5.47%) while matching the benchmark's expected return of 6.28%.",
+          "weakness": "Severely concentrated with only 1.7 effective bets and a 35% EM weight; 2008 drawdown of -25.5% breaches -25% and tracking error is 5.57%, close to the 6% cap.",
+          "score": 3
+        },
+        "min_variance": {
+          "strength": "Best crash protection with a -20.1% 2008 drawdown inside the -25% limit, lowest CVaR at 3.84%, and the highest backtest Sharpe of 0.86.",
+          "weakness": "Volatility of 6.16% falls below the 8-12% band and effective bets are just 2.2, leaving it under-diversified and potentially underpowered for the return objective.",
+          "score": 5
+        },
+        "risk_parity": {
+          "strength": "Best diversification at 11.7 effective bets, with volatility of 8.55% inside the band, tracking error of 3.51%, and the mildest backtest drawdown at -14.4%.",
+          "weakness": "2008 unseen max drawdown of -27% slightly breaches the -25% soft target, and expected real return of 3.55% sits at the low end of the CPI+3-4% range.",
+          "score": 7
+        },
+        "equal_weight": {
+          "strength": "Broad equal-weight diversification (9.5 effective bets, largest holding 7.7%) with low tracking error of 2.8% and expected real return of 3.75%.",
+          "weakness": "2008 unseen max drawdown of -36.6% severely breaches the -25% limit, and CVaR of 7.71% exceeds the benchmark's 6.91%.",
+          "score": 5
+        }
+      },
+      "ranking": [
+        "risk_parity",
+        "max_entropy",
+        "min_variance",
+        "equal_weight",
+        "min_cvar"
+      ],
+      "labels": {
+        "Portfolio A": "max_entropy",
+        "Portfolio B": "min_cvar",
+        "Portfolio C": "min_variance",
+        "Portfolio D": "risk_parity",
+        "Portfolio E": "equal_weight"
+      }
+    },
+    "min_cvar": {
+      "reviews": {
+        "max_sharpe": {
+          "strength": "Expected real return of 4.56% clears the CPI+3-4% target with volatility 10.49% inside the 8-12% band and low tracking error of 2.53%.",
+          "weakness": "Unseen 2008 max drawdown of -37.3% breaches the -25% soft target and is worse than the 60/40 benchmark (-34.7%), with only 2.5 effective bets and US_IG concentrated at 35%.",
+          "score": 3
+        },
+        "min_variance": {
+          "strength": "Best crash resilience of the candidates: unseen 2008 max drawdown -20.1% (better than the 60/40's -34.7%) and the lowest CVaR at 3.84%.",
+          "weakness": "Expected real return 3.28% falls below the CPI+3-4% target and volatility 6.16% is below the 8-12% band.",
+          "score": 6
+        },
+        "max_entropy": {
+          "strength": "Well diversified with 9.3 effective bets, expected real return 3.92% inside CPI+3-4%, volatility 11.17% inside the band, and tracking error 2.65% under the 6% limit.",
+          "weakness": "Unseen 2008 max drawdown -36.9% breaches -25% and CVaR 7.77% is the highest of all candidates versus the benchmark's 6.91%.",
+          "score": 4
+        },
+        "equal_weight": {
+          "strength": "Broad diversification (9.5 effective bets, largest holding only ~8%) with expected real return 3.75% and volatility 11.21% inside policy bands.",
+          "weakness": "Unseen 2008 max drawdown -36.6% breaches -25% and CVaR 7.71% exceeds the benchmark 6.91%.",
+          "score": 3
+        },
+        "risk_parity": {
+          "strength": "Best crash behavior among diversified portfolios: unseen 2008 max drawdown -27.0% (only a slight breach of -25%), CVaR 5.63% below the benchmark 6.91%, and 11.7 effective bets.",
+          "weakness": "Unseen 2008 max drawdown -27.0% still slightly breaches the -25% soft target, and expected real return 3.55% sits at the low end of CPI+3-4%.",
+          "score": 7
+        }
+      },
+      "ranking": [
+        "risk_parity",
+        "min_variance",
+        "max_entropy",
+        "equal_weight",
+        "max_sharpe"
+      ],
+      "labels": {
+        "Portfolio A": "max_sharpe",
+        "Portfolio B": "min_variance",
+        "Portfolio C": "max_entropy",
+        "Portfolio D": "equal_weight",
+        "Portfolio E": "risk_parity"
+      }
+    },
+    "max_entropy": {
+      "reviews": {
+        "risk_parity": {
+          "strength": "Highest diversification at 11.7 effective bets while matching the 60/40's Sharpe ratio of 0.25, with tracking error of only 3.51% and CVaR of 5.63% below the benchmark.",
+          "weakness": "Unseen 2008 max drawdown of -27% breaches the -25% soft target, and expected real return of 3.55% is at the low end of CPI+3-4%.",
+          "score": 8
+        },
+        "min_cvar": {
+          "strength": "Matches the 60/40's expected return, volatility, and Sharpe ratio of 0.25 exactly, with CVaR of 5.47% better than the benchmark.",
+          "weakness": "Only 1.7 effective bets with 35% concentrated in EM, tracking error of 5.57% near the 6% limit, and a CRO reject verdict.",
+          "score": 3
+        },
+        "equal_weight": {
+          "strength": "Broad diversification across 13 assets (9.5 effective bets) with expected return of 6.2% close to the 60/40 and low tracking error of 2.8%.",
+          "weakness": "Sharpe of 0.23 falls short of the 60/40's 0.25, and the unseen 2008 drawdown of -36.6% far breaches -25% with CVaR of 7.71% above the benchmark.",
+          "score": 6
+        },
+        "min_variance": {
+          "strength": "Sharpe of 0.27 exceeds the 60/40, with the best crash resilience (2008 drawdown -20.1%) and lowest CVaR of 3.84%.",
+          "weakness": "Volatility of 6.16% is below the 8-12% band, only 2.2 effective bets, and expected real return of 3.28% may not meet CPI+3-4%.",
+          "score": 5
+        },
+        "max_sharpe": {
+          "strength": "Highest Sharpe ratio at 0.32 with strong expected return of 7.03% and low tracking error of 2.53%.",
+          "weakness": "Unseen 2008 drawdown of -37.3% is the worst of the group and far beyond -25%, with only 2.5 effective bets and 35% concentrated in US_IG.",
+          "score": 4
+        }
+      },
+      "ranking": [
+        "risk_parity",
+        "equal_weight",
+        "min_variance",
+        "max_sharpe",
+        "min_cvar"
+      ],
+      "labels": {
+        "Portfolio A": "risk_parity",
+        "Portfolio B": "min_cvar",
+        "Portfolio C": "equal_weight",
+        "Portfolio D": "min_variance",
+        "Portfolio E": "max_sharpe"
+      }
+    }
+  },
+  "peer_notes": {
+    "equal_weight": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 54s, 4553 in / 7172 out tokens)",
+    "risk_parity": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 67s, 4553 in / 7653 out tokens)",
+    "min_variance": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 67s, 4580 in / 7180 out tokens)",
+    "max_sharpe": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 63s, 4630 in / 7628 out tokens)",
+    "min_cvar": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 67s, 4593 in / 8619 out tokens)",
+    "max_entropy": "judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 76s, 4567 in / 8416 out tokens)"
+  },
+  "committee": {
+    "assigned": {
+      "cro": null,
+      "peer": {
+        "equal_weight": null,
+        "risk_parity": null,
+        "min_variance": null,
+        "max_sharpe": null,
+        "min_cvar": null
+      },
+      "cio": null
+    },
+    "answered": {
+      "cro": "nvidia/nemotron-3.5-super-vl:free",
+      "peer": {
+        "equal_weight": "nvidia/nemotron-3.5-super-vl:free",
+        "risk_parity": "nvidia/nemotron-3.5-super-vl:free",
+        "min_variance": "nvidia/nemotron-3.5-super-vl:free",
+        "max_sharpe": "nvidia/nemotron-3.5-super-vl:free",
+        "min_cvar": "nvidia/nemotron-3.5-super-vl:free",
+        "max_entropy": "nvidia/nemotron-3.5-super-vl:free"
+      }
+    },
+    "peer_families": [
+      "NVIDIA Nemotron"
+    ],
+    "backups_used": [],
+    "mixed": false
+  },
+  "winner": "risk_parity",
+  "ballots_counted": 6,
+  "vote": [
+    {
+      "index": "risk_parity",
+      "borda_points": 20,
+      "first_place_votes": 5,
+      "avg_score": 7.4,
+      "cro_verdict": "approve_with_conditions",
+      "eligible": true,
+      "rank": 1
+    },
+    {
+      "index": "max_entropy",
+      "borda_points": 14,
+      "first_place_votes": 1,
+      "avg_score": 5.4,
+      "cro_verdict": "approve_with_conditions",
+      "eligible": true,
+      "rank": 2
+    },
+    {
+      "index": "min_variance",
+      "borda_points": 11,
+      "first_place_votes": 0,
+      "avg_score": 5.2,
+      "cro_verdict": "approve_with_conditions",
+      "eligible": true,
+      "rank": 3
+    },
+    {
+      "index": "equal_weight",
+      "borda_points": 9,
+      "first_place_votes": 0,
+      "avg_score": 4.6,
+      "cro_verdict": "approve_with_conditions",
+      "eligible": true,
+      "rank": 4
+    },
+    {
+      "index": "min_cvar",
+      "borda_points": 4,
+      "first_place_votes": 0,
+      "avg_score": 3.4,
+      "cro_verdict": "reject",
+      "eligible": false,
+      "rank": 5
+    },
+    {
+      "index": "max_sharpe",
+      "borda_points": 2,
+      "first_place_votes": 0,
+      "avg_score": 3.2,
+      "cro_verdict": "reject",
+      "eligible": false,
+      "rank": 6
+    }
+  ],
+  "inputs": {
+    "cma_judge": "judged by nvidia/nemotron-3.5-super-vl:free, bounded judge, one call per asset (13/13 succeeded)",
+    "cma_mode": "bounded",
+    "seed": 0,
+    "dry_run": false,
+    "committee": "single",
+    "researcher": true
+  }
+}

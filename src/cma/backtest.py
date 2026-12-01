@@ -26,7 +26,8 @@ Groups and data:
 
 Point-in-time inputs used where the live methods use market data that did not
 exist historically:
-  expected inflation  trailing 5-year CPI inflation (breakevens start in 2003)
+  expected inflation  10-year breakeven (T10YIE) from Jan 2003, the same input the live
+                      system uses; trailing 5-year CPI inflation before that
   expected cash       10Y yield minus a term premium estimated from history so far
   normal CAPE         median CAPE of the data available at t (variants tested)
   regressions         fitted only on 10-year windows already completed at t
@@ -116,6 +117,22 @@ def trailing_annualized(r, months):
 # Point-in-time building blocks
 # ============================================================
 
+def expected_inflation(infl_m, index=None):
+    """Point-in-time 10-year expected inflation.
+
+    From Jan 2003 the 10-year breakeven (T10YIE, market-implied), which is what the
+    live system uses; before that the trailing 5-year CPI inflation, the only
+    measure available that far back. The trust weights are fitted on forecasts made
+    by 1997, so only the replay period changes."""
+    trail = trailing_annualized(infl_m, 60)
+    macro = pd.read_csv(h.PROCESSED / "macro_monthly_extended.csv", parse_dates=["Month"])
+    be = pd.Series(macro["BREAKEVEN_10Y"].values / 100, index=month_end(macro["Month"])).dropna()
+    out = trail.copy()
+    common = out.index.intersection(be.index)
+    out.loc[common] = be.loc[common]
+    return out if index is None else out.reindex(index)
+
+
 def load_commercial_paper():
     """NBER macrohistory m13002: New York commercial paper rate, % a year, 1857-1971."""
     cp = pd.read_csv(RAW / CP_FILE, sep=r"\s+", header=None, names=["y", "m", "rate"])
@@ -156,7 +173,7 @@ def build_inputs():
     x["cape"] = s["CAPE"]
     x["dy"] = s["D"] / s["P"]
     x["gs10"] = s["GS10"]
-    x["infl_exp"] = trailing_annualized(infl_m, 60)                  # trailing 5-year CPI
+    x["infl_exp"] = expected_inflation(infl_m, x.index)              # breakeven from 2003, else trailing 5-year CPI
     x["cash_now"] = (rf * 12).reindex(x.index)
 
     # Realized average cash over the next 10 years, and the ex-post term premium
@@ -296,7 +313,7 @@ def gold_forecasts(gold_real_return=0.005):
     cpi = macro["CPI"].reindex(level.index).ffill()
     r = level.pct_change().dropna()
     infl_m = cpi.pct_change(fill_method=None)
-    infl_exp = trailing_annualized(infl_m, 60)
+    infl_exp = expected_inflation(infl_m, level.index)
     real_r = ((1 + r) / (1 + infl_m.reindex(r.index)) - 1).dropna()
     full = h.load_full_history("return")
     rf = full[h.CASH]

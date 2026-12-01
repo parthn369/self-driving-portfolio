@@ -1,0 +1,21 @@
+,,,total_return,max_drawdown
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Equal weight,no tilt,-0.16604431624735838,-0.3669166916580828
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Equal weight,trend tilt,-0.11557870811788229,-0.3026665720606835
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Risk parity,no tilt,-0.061560525228557816,-0.2702235092972939
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Risk parity,trend tilt,-0.03185045126319852,-0.2376548489983118
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min variance,no tilt,-0.034771659195200755,-0.20157048840785352
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min variance,trend tilt,-0.044149015050150786,-0.2166380623170172
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Max Sharpe,no tilt,-0.09040291389484101,-0.3737859328201265
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Max Sharpe,trend tilt,-0.01596988735098892,-0.2920041230472279
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min CVaR,no tilt,-0.12083222005078154,-0.2556131325894201
+"2008 crisis, built on Jul 2009 – Aug 2026 only",Min CVaR,trend tilt,-0.10273007151883773,-0.23287792591904177
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Equal weight,no tilt,1.4611869624310954,-0.17564138277693764
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Equal weight,trend tilt,1.3765680262526074,-0.15677253208722142
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Risk parity,no tilt,1.1928927162467504,-0.14106872128963233
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Risk parity,trend tilt,1.143679297852111,-0.1399618686948486
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min variance,no tilt,0.7991537484586697,-0.13157738477108305
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min variance,trend tilt,0.9036087085590345,-0.14177348216940588
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Max Sharpe,no tilt,1.016864373432694,-0.1602251164784666
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Max Sharpe,trend tilt,1.0838957969485352,-0.15892069417440613
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min CVaR,no tilt,1.1733937033571644,-0.1688527782636452
+"Sep 2016 – Aug 2026, built on May 2007 – Aug 2016 only",Min CVaR,trend tilt,1.2496255670220608,-0.17568291227683508

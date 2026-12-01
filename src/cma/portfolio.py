@@ -186,6 +186,142 @@ SOLVERS = {"equal_weight": equal_weight, "risk_parity": risk_parity, "min_varian
            "max_sharpe": max_sharpe, "min_cvar": min_cvar}
 
 
+# ------------------------------------------------------------------ library for the researcher agent
+# Well-known methods that are NOT among the five above. The researcher agent
+# (cma/researcher.py) may propose ONE of them as an extra candidate; it never writes
+# a new method itself, so every candidate is tested code. Not part of METHODS: the
+# main pipeline does not use them unless the researcher run is switched on.
+# Methods that have no natural way to respect the IPS (HRP, inverse volatility) are
+# solved "as close as the IPS allows", exactly like equal_weight.
+
+def _project(target, ips, assets, cov):
+    """IPS-feasible weights closest (least squares) to a target weight vector."""
+    target = np.asarray(target, dtype=float) / np.sum(target)
+    return _solve(lambda w: ((w - target) ** 2).sum(), ips, assets, cov,
+                  jac=lambda w: 2 * (w - target), x0=target)
+
+
+def max_diversification(ips, assets, cov, **_):
+    """Highest diversification ratio: weighted average volatility / portfolio volatility
+    (Choueifaty & Coignard 2008). Risk only."""
+    S = np.asarray(cov)
+    vol = np.sqrt(np.diag(S))
+    return _solve(lambda w: -(w @ vol) / np.sqrt(w @ S @ w), ips, assets, cov)
+
+
+def _risky(assets):
+    """Mask of the assets other than cash. The 1/volatility-based methods leave cash out of
+    their target: its volatility is near zero, so 1/vol would hand it almost everything."""
+    return np.array([a != "CASH_RETURN_PCT" for a in assets])
+
+
+def inverse_volatility(ips, assets, cov, **_):
+    """Weights proportional to 1 / volatility (Kirby & Ostdiek 2012) over the non-cash
+    assets, as close as the IPS allows."""
+    S, keep = np.asarray(cov), _risky(assets)
+    target = np.zeros(len(assets))
+    target[keep] = 1 / np.sqrt(np.diag(S)[keep])
+    return _project(target, ips, assets, cov)
+
+
+def _hrp_weights(cov):
+    """Hierarchical risk parity (Lopez de Prado 2016): cluster assets on correlation
+    distance, order them by the tree, then split risk by recursive bisection."""
+    from scipy.cluster.hierarchy import leaves_list, linkage
+    from scipy.spatial.distance import squareform
+    S = np.asarray(cov)
+    sd = np.sqrt(np.diag(S))
+    corr = np.clip(S / np.outer(sd, sd), -1, 1)
+    dist = np.sqrt(np.clip((1 - corr) / 2, 0, None))
+    np.fill_diagonal(dist, 0)
+    order = list(leaves_list(linkage(squareform(dist, checks=False), method="single")))
+    w = np.ones(len(S))
+
+    def cluster_var(idx):
+        sub = S[np.ix_(idx, idx)]
+        iv = 1 / np.diag(sub)
+        iv /= iv.sum()
+        return iv @ sub @ iv
+
+    stack = [order]
+    while stack:
+        idx = stack.pop()
+        if len(idx) < 2:
+            continue
+        left, right = idx[:len(idx) // 2], idx[len(idx) // 2:]
+        vl, vr = cluster_var(left), cluster_var(right)
+        a = 1 - vl / (vl + vr)
+        w[left] *= a
+        w[right] *= 1 - a
+        stack += [left, right]
+    return w / w.sum()
+
+
+def hierarchical_risk_parity(ips, assets, cov, **_):
+    """Hierarchical risk parity over the non-cash assets, as close as the IPS allows. Risk only."""
+    S, keep = np.asarray(cov), _risky(assets)
+    target = np.zeros(len(assets))
+    target[keep] = _hrp_weights(S[np.ix_(keep, keep)])
+    return _project(target, ips, assets, cov)
+
+
+def max_entropy(ips, assets, cov, mu, rf, **_):
+    """Most evenly spread weights (highest Shannon entropy, Bera & Park 2008) whose
+    expected Sharpe ratio is at least the 60/40's: the method the paper's researcher
+    agent proposed. Uses expected returns."""
+    S, ex = np.asarray(cov), np.asarray(mu) - rf
+    b = benchmark_weights(ips, assets)
+    floor = (ex @ b) / np.sqrt(b @ S @ b)
+    n = len(assets)
+    obj = lambda w: float(np.sum(np.clip(w, 1e-12, None) * np.log(np.clip(w, 1e-12, None))))  # noqa: E731
+    cons = constraints(ips, assets, cov) + [
+        {"type": "ineq", "fun": lambda w: ex @ w[:n] - floor * np.sqrt(w[:n] @ S @ w[:n])}]
+    best = None
+    for w0 in [b, np.full(n, 1.0 / n)]:
+        r = minimize(obj, w0, method="SLSQP", bounds=bounds(ips, assets), constraints=cons,
+                     options={"maxiter": 1000, "ftol": 1e-12})
+        w = np.clip(r.x, 0, None)
+        w = w / w.sum()
+        ok = not hard_violations(w, ips, assets, cov) and ex @ w >= floor * np.sqrt(w @ S @ w) - TOL
+        if ok and (best is None or obj(w) < obj(best)):
+            best = w
+    if best is None:
+        raise RuntimeError("max_entropy: no IPS-feasible solution meets the Sharpe floor")
+    return best
+
+
+LIBRARY = {
+    "max_diversification": {
+        "solver": max_diversification, "label": "Max diversification", "uses_returns": False,
+        "reference": "Choueifaty & Coignard (2008)",
+        "idea": "maximise the diversification ratio (average asset volatility / portfolio volatility): "
+                "hold the assets whose moves cancel out most",
+        "philosophy": "the only free lunch is diversification; hold the mix whose parts cancel each "
+                      "other's moves the most"},
+    "hierarchical_risk_parity": {
+        "solver": hierarchical_risk_parity, "label": "Hierarchical risk parity", "uses_returns": False,
+        "reference": "Lopez de Prado (2016)",
+        "idea": "group similar assets into clusters, then split risk between clusters before splitting "
+                "it inside them; avoids inverting the covariance matrix",
+        "philosophy": "correlations are noisy; spread risk across clusters of similar assets first, "
+                      "then within them"},
+    "inverse_volatility": {
+        "solver": inverse_volatility, "label": "Inverse volatility", "uses_returns": False,
+        "reference": "Kirby & Ostdiek (2012)",
+        "idea": "weight each asset by 1 / its volatility, ignoring correlations",
+        "philosophy": "calmer assets deserve more capital; correlations are too unstable to rely on"},
+    "max_entropy": {
+        "solver": max_entropy, "label": "Max entropy", "uses_returns": True,
+        "reference": "Bera & Park (2008)",
+        "idea": "spread the weights as evenly as possible (highest Shannon entropy) while keeping an "
+                "expected Sharpe ratio at least the 60/40's",
+        "philosophy": "spread the bets as widely as possible, but only among mixes that still earn "
+                      "the 60/40's return per unit of risk"},
+}
+SOLVERS.update({k: v["solver"] for k, v in LIBRARY.items()})
+LABELS.update({k: v["label"] for k, v in LIBRARY.items()})
+
+
 def build_all(ips, mu, cov, rf, history, methods=METHODS):
     """All methods for one set of inputs. mu: annual ARITHMETIC expected returns
     (Series indexed by asset); cov: annual covariance; rf: expected cash return;

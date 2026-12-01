@@ -85,6 +85,13 @@ def structured(system, user, schema, provider="ollama", model=None,
         system = system + "\n\n" + BREVITY   # small local models tend to ramble
 
     data, note = call(system, user, schema, model, max_tokens, think, timeout)
+    if data is None and "ran out of output tokens" in note:
+        # "Thinking" models can spend the whole budget reasoning before they answer (the
+        # Nov 2026 run: successful reviews used 4,000-5,500 tokens against a 6,000 limit).
+        # Retry once with a larger budget instead of giving up.
+        bigger = min(max(2 * max_tokens, 16000), 32000)
+        print(f"{model} ran out of answer space; retrying once with {bigger} tokens...", flush=True)
+        data, note = call(system, user, schema, model, bigger, think, timeout)
     if data is None:
         return None, note
     errors = _schema_errors(schema, data)
@@ -134,6 +141,56 @@ def _with_fallbacks(system, user, schema, max_tokens, think, timeout):
             if _ACTIVE_MODEL.get("openrouter") == model:
                 _ACTIVE_MODEL.pop("openrouter")
         print(f"{model} unavailable, trying the next free model...", flush=True)
+
+
+def model_of(note):
+    """The model named in a call note ('judged by <model> (...)'), or None."""
+    m = re.search(r"judged by (\S+)", note or "")
+    return m.group(1) if m else None
+
+
+def structured_with_backup(system, user, schema, provider="openrouter", model=None,
+                           max_tokens=16000, **kw):
+    """One committee call on an assigned model, with the original setup as backup.
+
+    Mixed-model committee (see review.COMMITTEE_MODELS): each role is assigned a model
+    from a different family, because if every agent shares one base model their errors
+    may be correlated (the paper's "LLM monoculture" risk, Ang, Azimbayev & Kim 2026,
+    section 5). If the assigned model gives no usable answer, the call is repeated
+    with the original single-model setup (provider default plus its fallback chain),
+    so a failed model costs diversity, never the answer. model=None is exactly the
+    original behaviour. Returns (dict, note); the note names the model that answered."""
+    if model is None:
+        return structured(system, user, schema, provider=provider, max_tokens=max_tokens, **kw)
+    data, note = structured(system, user, schema, provider=provider, model=model,
+                            max_tokens=max_tokens, **kw)
+    if data is not None:
+        return data, note
+    print(f"{model} gave no usable answer ({note[:100]}); using the original "
+          "single-model setup for this call.", flush=True)
+    data, backup_note = structured(system, user, schema, provider=provider, model=None,
+                                   max_tokens=max_tokens, **kw)
+    return data, f"{backup_note} [backup used: assigned {model} failed: {note[:120]}]"
+
+
+PROBE_SCHEMA = {"type": "object", "properties": {"answer": {"type": "integer"}},
+                "required": ["answer"], "additionalProperties": False}
+
+
+def probe(models, provider="openrouter", timeout=120):
+    """Quick availability test: one tiny structured question per model.
+    Returns {model: (ok, note)}. Used before a mixed-model committee run so a
+    model that is down is swapped for the backup straight away, not after a
+    long timeout on every call."""
+    out = {}
+    for m in dict.fromkeys(models):
+        if m is None:
+            continue
+        data, note = structured("Answer with JSON only.", 'What is 2 + 3? Reply as {"answer": <integer>}.',
+                                PROBE_SCHEMA, provider=provider, model=m, max_tokens=2000, timeout=timeout)
+        ok = data is not None and data.get("answer") == 5
+        out[m] = (ok, note if data is None else ("ok" if ok else f"wrong answer {data}"))
+    return out
 
 
 def _schema_errors(schema, data):

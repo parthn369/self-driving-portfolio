@@ -1,0 +1,126 @@
+{
+  "blend": {
+    "risk_parity": 1.0
+  },
+  "source": "CIO agent (judged by nvidia/nemotron-3.5-super-vl:free (hosted, openrouter, 104s, 9406 in / 10109 out tokens))",
+  "hard_violations": [],
+  "followed_vote": true,
+  "notes": [],
+  "cio_model": "nvidia/nemotron-3.5-super-vl:free",
+  "cio_backup_used": false,
+  "rationale": "I allocate 100% to Risk parity, the committee's clear first choice (rank 1; 5 first-place votes; 20 Borda points; top peer score 7.4). It is the only eligible candidate that simultaneously meets the volatility band (8.55% vs 8-12%), the real-return target (3.55% vs CPI+3-4%), the 6% tracking-error cap (3.51%), and hard asset caps, while offering the best diversification (11.7 effective bets; largest holding US Treasuries 27%). Its only soft-target miss is a marginal -27% unseen-2008 drawdown versus -25% - far better than Max entropy (-36.9%) and Equal weight (-36.6%), which also carry the highest CVaR (7.77% and 7.71%). Risk parity's backtest drawdown is -14.4% and its 2016-26 drawdown is -14.1%, and its method backtest is identical under neutral and our forecasts, showing forecast robustness. Its 26.7% Treasuries, 13.8% IG, 7.3% commodities and 9.2% gold fit the macro view (high starting yields; inflation-sensitive real assets). Max Sharpe and Min CVaR are ineligible (CRO reject: concentration and stress failures). I considered blending in Min variance for its better drawdown (-20.1%) and CVaR (3.84%), but it falls below the volatility band (6.16%) and real-return floor (3.28%) and is concentrated (2.2 effective bets; 35% Treasuries), so it weakens rather than strengthens the policy fit. Per the CRO condition, we will enforce an explicit drawdown limit and treat 3.55% real return (the low end of the target) as acceptable.",
+  "main_risks": "1) Tail/drawdown risk: Risk parity still breaches the -25% soft drawdown target (-27% in unseen 2008), and with low regime confidence and a 23% recession probability a 2008-style stress could test capital. 2) Return is at the low end: 3.55% real is only the bottom of CPI+3-4%, leaving little margin if inflation or yields surprise. 3) Interest-rate/inflation sensitivity: 26.7% Treasuries plus 9.2% gold and 7.3% commodities can underperform if growth persists and rates rise, partly offset by credit and equity exposure.",
+  "strongest_argument_against": "The strongest case against is to blend in or switch to Min variance, the only eligible candidate that actually satisfies the -25% drawdown target (-20.1% unseen 2008) with the best CVaR (3.84%), or to Max entropy/Equal weight for higher real returns (3.92%/3.75%). Critics will say accepting a -27% drawdown and a 3.55% low-end real return settles for weak capital protection and weak return when a drawdown-compliant alternative exists.",
+  "what_would_change_our_mind": "A verified drawdown-control overlay (for example a trend or volatility trigger, or an options hedge) that brings Risk parity's expected stress drawdown inside -25% without pushing volatility below 8%, or new evidence that inflation and rate risks are receding so regime confidence rises and Max entropy's higher return is worth its -36.9% stress drawdown. Conversely, a confirmed recession signal or a backtest showing Risk parity breaching -25% in-sample would push us toward Min variance or an explicit hedge.",
+  "weights": {
+    "CASH_RETURN_PCT": 0.0,
+    "COMMODITIES_RETURN_PCT": 0.073452,
+    "EM_RETURN_PCT": 0.041265,
+    "GOLD_RETURN_PCT": 0.091693,
+    "INTL_DEVELOPED_RETURN_PCT": 0.054118,
+    "REITS_TOTAL_RETURN_PCT": 0.0453,
+    "US_GROWTH_RETURN_PCT": 0.049554,
+    "US_HY_RETURN_PCT": 0.085292,
+    "US_IG_RETURN_PCT": 0.137508,
+    "US_LARGE_CAP_RETURN_PCT": 0.057782,
+    "US_SMALL_CAP_RETURN_PCT": 0.046111,
+    "US_TREASURY_RETURN_PCT": 0.266755,
+    "US_VALUE_RETURN_PCT": 0.051169
+  },
+  "stats": {
+    "final": {
+      "expected_return": 0.05988701323082847,
+      "expected_real_return": 0.035450384164545046,
+      "volatility": 0.0855259851100945,
+      "sharpe": 0.24991656357819308,
+      "tracking_error": 0.035066351601587345,
+      "cvar_95_monthly": 0.05631801104390002,
+      "effective_bets": 11.708659821669865,
+      "hist_max_drawdown": -0.25275736129269966,
+      "hist_worst_12m": -0.2378695262710656,
+      "hist_2008": -0.14151945478070171,
+      "hist_2022": -0.0998802370725006,
+      "oos_max_drawdown": -0.2698670949065721
+    },
+    "benchmark": {
+      "expected_return": 0.06280676070584647,
+      "expected_real_return": 0.03830281428863458,
+      "volatility": 0.10488283107685985,
+      "sharpe": 0.24920155725050397,
+      "tracking_error": 0.0,
+      "cvar_95_monthly": 0.069097567516403,
+      "effective_bets": 2.0613741363806932,
+      "hist_max_drawdown": -0.3471009572395032,
+      "hist_worst_12m": -0.3092854738978158,
+      "hist_2008": -0.22344170202636193,
+      "hist_2022": -0.11793186423021196,
+      "oos_max_drawdown": -0.3471009572395032
+    }
+  },
+  "ips": {
+    "final": {
+      "hard_violations": [],
+      "soft_targets_met": {
+        "real_return_target": true,
+        "volatility_band": true,
+        "max_drawdown (out-of-sample stress)": false
+      },
+      "soft_misses": [
+        "max_drawdown (out-of-sample stress)"
+      ]
+    },
+    "benchmark": {
+      "hard_violations": [],
+      "soft_targets_met": {
+        "real_return_target": true,
+        "volatility_band": true,
+        "max_drawdown (out-of-sample stress)": false
+      },
+      "soft_misses": [
+        "max_drawdown (out-of-sample stress)"
+      ]
+    }
+  },
+  "stress": [
+    {
+      "split": "unseen_2008",
+      "portfolio": "final",
+      "label": "2008 crisis, built on Jul 2009 \u2013 Aug 2026 only",
+      "test_return": -0.06061534495219023,
+      "test_max_drawdown": -0.2698670949065721,
+      "test_worst_month": -0.1276969584562001
+    },
+    {
+      "split": "unseen_2008",
+      "portfolio": "benchmark",
+      "label": "2008 crisis, built on Jul 2009 \u2013 Aug 2026 only",
+      "test_return": -0.1714113804548616,
+      "test_max_drawdown": -0.3471009572395032,
+      "test_worst_month": -0.11830100572079998
+    },
+    {
+      "split": "unseen_2016_26",
+      "portfolio": "final",
+      "label": "Sep 2016 \u2013 Aug 2026, built on May 2007 \u2013 Aug 2016 only",
+      "test_return": 1.1983104719452262,
+      "test_max_drawdown": -0.14088009582643657,
+      "test_worst_month": -0.10053933445087061
+    },
+    {
+      "split": "unseen_2016_26",
+      "portfolio": "benchmark",
+      "label": "Sep 2016 \u2013 Aug 2026, built on May 2007 \u2013 Aug 2016 only",
+      "test_return": 1.4307030281611834,
+      "test_max_drawdown": -0.1783697859608938,
+      "test_worst_month": -0.1030644104424719
+    }
+  ],
+  "inputs": {
+    "as_of": "2026-09-30",
+    "cma_judge": "judged by nvidia/nemotron-3.5-super-vl:free, bounded judge, one call per asset (13/13 succeeded)",
+    "cma_mode": "bounded",
+    "dry_run": false,
+    "committee": "single",
+    "researcher": true
+  }
+}
