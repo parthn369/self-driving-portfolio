@@ -51,25 +51,46 @@ volatility 8–12%, maximum drawdown −25%, tracking error ≤ 6% against a 60/
 - The LLM judges are not replayed historically, because the models already know how
   2007–2026 turned out.
 
-## Results so far (walk-forward, Jul 2010 – Aug 2026, point-in-time forecasts)
+## Final decision: 100% risk parity
+
+The full LLM committee ran end to end. Risk parity won the Borda vote with the maximum
+12 points (4 first places, top peer score), and the CIO agent allocated **100% to risk
+parity**. Python re-checked the result: no hard-rule violations.
+
+| Final portfolio (forward-looking, as of Sep 2026) | |
+|---|---|
+| Expected real return | 3.5% (target CPI + 3–4%) ✓ |
+| Volatility | 8.6% (band 8–12%) ✓ |
+| Tracking error vs 60/40 | 3.5% (cap 6%) ✓ |
+| Effective bets | 11.7 of 13 (most diversified candidate) |
+| Largest holding | US Treasuries 27% |
+| Crash test, unseen 2008 | −27.0% (goal −25%: small miss, reported) |
+| Forward test, built on 2007–16, run 2016–26 | 8.2% a year, worst drop −14.1% |
+
+Mix: about 30% equities, 49% bonds and credit, 21% real assets (gold, commodities, REITs).
+The result held up when the committee was rerun with mixed models and with a sixth
+candidate from the researcher agent: risk parity took the maximum points and the CIO
+chose 100% risk parity every time. Why it wins: it is the most diversified and does
+not depend on our return forecasts.
+
+## Walk-forward replay (Jul 2010 – Aug 2026, point-in-time forecasts)
 
 | Method | Annual return | Real return | Volatility | Max drawdown | Sharpe |
 |---|---|---|---|---|---|
 | Equal weight | 8.8% | 5.9% | 9.9% | −16.9% | 0.76 |
 | Risk parity | 7.3% | 4.5% | 7.8% | −14.4% | 0.76 |
 | Min variance | 6.2% | 3.4% | 5.6% | −15.9% | 0.86 |
-| Max Sharpe | 7.4% | 4.6% | 8.1% | −14.3% | 0.74 |
-| Min CVaR | 7.1% | 4.2% | 8.0% | −16.5% | 0.72 |
+| Max Sharpe | 8.0% | 5.2% | 9.8% | −17.2% | 0.69 |
+| Min CVaR | 8.1% | 5.2% | 9.5% | −18.4% | 0.72 |
 
 All five met the real-return goal and stayed well inside the −25% drawdown limit.
-Only equal weight and max Sharpe sat inside the 8–12% volatility band; the others ran
-below it. An honest finding: the point-in-time forecasts did **not** beat a neutral
+Risk parity and min variance ran below the 8–12% volatility band; the other three sat
+inside it. An honest finding: the point-in-time forecasts did **not** beat a neutral
 assumption (cash + 0.30 × volatility) over this period, which matches the paper's
 caution about forecast-driven tilts.
 
-**Status:** the data, forecasting, judge, portfolio and walk-forward stages run end to
-end. The review and CIO stages are built and tested in dry-run mode; the full
-LLM run is the next step.
+Risk parity made 7.3% a year with the smallest worst drop (−14.4%); it trailed on
+return mainly because 2010–26 was US large caps' best run, where it held little.
 
 ## How to run
 
@@ -99,7 +120,7 @@ src/
   config/       IPS, asset definitions, method weights, tripwire thresholds
   analysis/     side studies: hold-out test, sensitivity, Black–Litterman, tactical tilts
   data/         download notebooks and data (raw + processed)
-presentation/   midterm and final slides, with speaker notes
+presentation/   midterm and final slides (final_slides.pdf)
 ```
 
 ## Reference
