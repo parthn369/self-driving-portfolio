@@ -1,14 +1,12 @@
-"""
-Sensitivity analysis of the hand-set CMA parameters (one at a time).
-
-For every judgment-call parameter, rebuild the CMAs with a LOW and a HIGH value
-(everything else at base) and measure how much the results move:
-  * each asset's 10-year expected return
-  * the 60/40 benchmark's expected return and volatility
-
-Uses the Python confidence-weighted blend, not the LLM judge (deterministic, no
-API calls). Method-confidence changes stand in for changes in judge weights.
-"""
+# Sensitivity analysis of the hand-set CMA parameters (one at a time).
+#
+# For every judgment-call parameter, rebuild the CMAs with a LOW and a HIGH value
+# (everything else at base) and measure how much the results move:
+#   * each asset's 10-year expected return
+#   * the 60/40 benchmark's expected return and volatility
+#
+# Uses the Python confidence-weighted blend, not the LLM judge (deterministic, no
+# API calls). Method-confidence changes stand in for changes in judge weights.
 
 import copy
 
@@ -57,7 +55,7 @@ PARAMETERS = [
 
 
 def run_cma(base_ctx, configs, overrides=None):
-    """Build CMAs with `overrides` applied; return (expected returns, benchmark stats)."""
+    # Build CMAs with `overrides` applied; return (expected returns, benchmark stats).
     overrides = overrides or {}
     ctx = copy.copy(base_ctx)
     ctx["assumptions"] = dict(base_ctx["assumptions"])

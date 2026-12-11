@@ -1,31 +1,29 @@
-"""
-Per-asset judges — turn method candidates into one expected return per asset.
-
-  1. Python: for each asset config (src/config/assets/*.yaml) run its methods
-     -> candidates (fundamental, historical premium) + a technical tilt.
-  2. Python: auto-blend = confidence-weighted average of available candidates.
-  3. LLM judge (optional): ONE SMALL CALL PER ASSET. The judge does not type a
-     number; it returns WEIGHTS on that asset's methods, a confidence and a
-     rationale. Python computes the estimate from the weights (+ technical
-     tilt). This keeps the LLM on judgment and stops it anchoring on round
-     numbers (a single all-asset call put 6.00% on five different assets).
-     Calls run a few at a time in parallel. Provider: see cma/llm.py.
-  4. Python enforces hard rules on whatever the judge returns:
-       * final estimate within [min, max] of that asset's candidates (paper's rule)
-       * consistency groups: members within MAX_SPREAD of the group anchor
-         (US Small/Value/Growth vs US Large: they are 0.92–0.95 correlated, so
-         small arbitrary differences would drive extreme portfolio weights)
-     Without the LLM, step 3 is skipped and the auto-blend is used.
-
-Two judge modes (JUDGE_MODE in build_cma.ipynb):
-  "bounded"  (default) the judge starts from the backtested weights and may
-             move each by at most MAX_WEIGHT_ADJUSTMENT (0.15).
-  "ai_led"   the judge chooses the weights freely and writes a fuller
-             narrative; it is shown each method's backtest record. The
-             backtest then acts as a tripwire instead of an anchor: see
-             cma/tripwire.py (green / amber / red flags and a challenge round).
-  The hard rules of step 4 apply in both modes.
-"""
+# Per-asset judges - turn method candidates into one expected return per asset.
+#
+#   1. Python: for each asset config (src/config/assets/*.yaml) run its methods
+#      -> candidates (fundamental, historical premium) + a technical tilt.
+#   2. Python: auto-blend = confidence-weighted average of available candidates.
+#   3. LLM judge (optional): ONE SMALL CALL PER ASSET. The judge does not type a
+#      number; it returns WEIGHTS on that asset's methods, a confidence and a
+#      rationale. Python computes the estimate from the weights (+ technical
+#      tilt). This keeps the LLM on judgment and stops it anchoring on round
+#      numbers (a single all-asset call put 6.00% on five different assets).
+#      Calls run a few at a time in parallel. Provider: see cma/llm.py.
+#   4. Python enforces hard rules on whatever the judge returns:
+#        * final estimate within [min, max] of that asset's candidates (paper's rule)
+#        * consistency groups: members within MAX_SPREAD of the group anchor
+#          (US Small/Value/Growth vs US Large: they are 0.92-0.95 correlated, so
+#          small arbitrary differences would drive extreme portfolio weights)
+#      Without the LLM, step 3 is skipped and the auto-blend is used.
+#
+# Two judge modes (JUDGE_MODE in build_cma.ipynb):
+#   "bounded"  (default) the judge starts from the backtested weights and may
+#              move each by at most MAX_WEIGHT_ADJUSTMENT (0.15).
+#   "ai_led"   the judge chooses the weights freely and writes a fuller
+#              narrative; it is shown each method's backtest record. The
+#              backtest then acts as a tripwire instead of an anchor: see
+#              cma/tripwire.py (green / amber / red flags and a challenge round).
+#   The hard rules of step 4 apply in both modes.
 
 import json
 from pathlib import Path
@@ -72,8 +70,8 @@ CALIBRATION_MAP = {
 
 
 def apply_calibration(entries, calibration):
-    """Replace hand-set method confidences with backtest weights where the
-    calibration covers the method; mark the source on every candidate."""
+    # Replace hand-set method confidences with backtest weights where the
+    # calibration covers the method; mark the source on every candidate.
     if not calibration:
         return entries
     groups = calibration["groups"]
@@ -136,9 +134,9 @@ def build_candidates(ctx, configs, sig, calibrate=True):
 
 
 def forecast_interval(asset, value, vol, calibration, entry):
-    """90% interval for a 10-year expected return from backtest forecast errors.
-    Errors are taken from the asset's calibration group and scaled by the
-    asset's volatility relative to the group's (errors grow with volatility)."""
+    # 90% interval for a 10-year expected return from backtest forecast errors.
+    # Errors are taken from the asset's calibration group and scaled by the
+    # asset's volatility relative to the group's (errors grow with volatility).
     if not calibration:
         return None, None, "no calibration"
     group = entry.get("calibration_group")
@@ -171,8 +169,7 @@ def auto_blend(entry):
     }
 
 
-# ------------------------------------------------------------------ LLM judge
-
+# LLM judge
 from concurrent.futures import ThreadPoolExecutor  # noqa: E402
 
 MAX_PARALLEL_CALLS = 4     # free hosted models are rate limited; a few at a time
@@ -291,7 +288,7 @@ def _asset_payload(entry, blend, macro_view, with_backtest=False):
 
 
 def judge_one(asset, entry, blend, macro_view, provider="ollama", model=None, mode="bounded"):
-    """One LLM call for one asset. Returns (decision dict, note) or (None, reason)."""
+    # One LLM call for one asset. Returns (decision dict, note) or (None, reason).
     avail = [c for c in entry["candidates"] if c["available"]]
     methods = [c["method"] for c in avail]
     ai_led = mode == "ai_led"
@@ -331,9 +328,9 @@ def judge_one(asset, entry, blend, macro_view, provider="ollama", model=None, mo
 
 
 def llm_judge(entries, blends, macro_view, provider="ollama", model=None, mode="bounded"):
-    """One call per asset, a few in parallel. Assets whose call fails keep the
-    Python auto-blend (reported). Returns (decisions dict, note).
-    mode: "bounded" or "ai_led" (see the module docstring)."""
+    # One call per asset, a few in parallel. Assets whose call fails keep the
+    # Python auto-blend (reported). Returns (decisions dict, note).
+    # mode: "bounded" or "ai_led" (see the module docstring).
     def work(asset):
         try:
             return asset, *judge_one(asset, entries[asset], blends[asset], macro_view, provider, model, mode)
@@ -380,11 +377,10 @@ def llm_judge(entries, blends, macro_view, provider="ollama", model=None, mode="
                        f"{len(entries)} succeeded)")
 
 
-# ------------------------------------------------------------------ hard rules
-
+# Hard rules
 def enforce_rules(final, blends):
-    """Clamp to each asset's candidate range, then apply consistency groups.
-    Returns (final dict, list of adjustments made)."""
+    # Clamp to each asset's candidate range, then apply consistency groups.
+    # Returns (final dict, list of adjustments made).
     notes = []
     for a, v in final.items():
         # candidate range, widened by the technical tilt that is added on top on purpose

@@ -1,33 +1,31 @@
-"""
-Tripwire for the AI-led judge: the backtest as a red flag, not an anchor.
-
-In "ai_led" mode (cma/judge.py) the LLM judge chooses method weights freely.
-This module then checks each answer against the backtest, in plain Python:
-
-  GREEN  close to the backtest blend                         -> accepted
-  AMBER  a move of 1 pp, a quarter of the 90% range, or a    -> accepted, flagged in
-         result the bounded judge could not have reached        the memo with the narrative
-  (a weight moved past ±0.15 with little effect on the forecast is only an info note)
-  RED    a large departure (half the 90% range, or 3 pp),  -> challenge round
-         or heavy weight on a method with no timing skill
-
-Challenge round (red only, two extra LLM calls):
-  1. a SKEPTIC sees the estimate, the judge's narrative and the backtest
-     evidence, and writes the strongest objection;
-  2. the JUDGE replies once: hold or revert. To hold it must name a reason the
-     backtest cannot know about (regime break, policy change, structural shift,
-     valuation outside the backtest range) and cite specific evidence (a number).
-  Python checks the reply. Upheld -> the AI estimate stands with "low" confidence
-  and a 1.5x wider 90% range. Not upheld (or the call fails) -> the estimate
-  reverts to the backtest blend. Every step is logged.
-
-A cross-asset check also warns when the judge pushes the same method the same
-way in almost every asset (a blanket prior rather than asset-specific judgment;
-the first real run cut the historical method in 13 of 13 assets).
-
-Thresholds: src/config/tripwire.yaml. The hard rules (candidate range, US
-style band) are applied afterwards by judge.enforce_rules in both modes.
-"""
+# Tripwire for the AI-led judge: the backtest as a red flag, not an anchor.
+#
+# In "ai_led" mode (cma/judge.py) the LLM judge chooses method weights freely.
+# This module then checks each answer against the backtest, in plain Python:
+#
+#   GREEN  close to the backtest blend                         -> accepted
+#   AMBER  a move of 1 pp, a quarter of the 90% range, or a    -> accepted, flagged in
+#          result the bounded judge could not have reached        the memo with the narrative
+#   (a weight moved past +/-0.15 with little effect on the forecast is only an info note)
+#   RED    a large departure (half the 90% range, or 3 pp),  -> challenge round
+#          or heavy weight on a method with no timing skill
+#
+# Challenge round (red only, two extra LLM calls):
+#   1. a SKEPTIC sees the estimate, the judge's narrative and the backtest
+#      evidence, and writes the strongest objection;
+#   2. the JUDGE replies once: hold or revert. To hold it must name a reason the
+#      backtest cannot know about (regime break, policy change, structural shift,
+#      valuation outside the backtest range) and cite specific evidence (a number).
+#   Python checks the reply. Upheld -> the AI estimate stands with "low" confidence
+#   and a 1.5x wider 90% range. Not upheld (or the call fails) -> the estimate
+#   reverts to the backtest blend. Every step is logged.
+#
+# A cross-asset check also warns when the judge pushes the same method the same
+# way in almost every asset (a blanket prior rather than asset-specific judgment;
+# the first real run cut the historical method in 13 of 13 assets).
+#
+# Thresholds: src/config/tripwire.yaml. The hard rules (candidate range, US
+# style band) are applied afterwards by judge.enforce_rules in both modes.
 
 import json
 import re
@@ -57,9 +55,9 @@ def half_width(asset, value, vol, calibration, entry):
 
 
 def bounded_envelope(entry, blend, cap=judge.MAX_WEIGHT_ADJUSTMENT):
-    """Lowest and highest estimate the BOUNDED judge could produce for this
-    asset: each weight within ±cap of its backtest weight, weights >= 0 and
-    summing to 1 (a small linear programme), plus the technical tilt."""
+    # Lowest and highest estimate the BOUNDED judge could produce for this
+    # asset: each weight within +/-cap of its backtest weight, weights >= 0 and
+    # summing to 1 (a small linear programme), plus the technical tilt.
     from scipy.optimize import linprog
     avail = [c for c in entry["candidates"] if c["available"]]
     base = backtest_weights(entry)
@@ -74,8 +72,8 @@ def bounded_envelope(entry, blend, cap=judge.MAX_WEIGHT_ADJUSTMENT):
 
 
 def grade(asset, decision, blend, entry, vol, calibration, th):
-    """Flag one AI-led decision on what it does to the FORECAST.
-    Returns a dict with flag, gap, reasons and info notes."""
+    # Flag one AI-led decision on what it does to the FORECAST.
+    # Returns a dict with flag, gap, reasons and info notes.
     ai, ref = decision["final_expected_return"], blend["auto_blend"]
     hw = half_width(asset, ref, vol, calibration, entry) or 0.05
     gap = abs(ai - ref) / hw
@@ -115,8 +113,8 @@ def grade(asset, decision, blend, entry, vol, calibration, th):
 
 
 def systematic_tilts(graded, th):
-    """Cross-asset check: does the judge push the same method the same way
-    almost everywhere? (A blanket prior, not asset-specific judgment.)"""
+    # Cross-asset check: does the judge push the same method the same way
+    # almost everywhere? (A blanket prior, not asset-specific judgment.)
     by_method = {}
     for a, g in graded.items():
         for m, s in (g.get("weight_shifts") or {}).items():
@@ -135,8 +133,8 @@ def systematic_tilts(graded, th):
 
 
 def regrade(decisions, entries, blends, vol, calibration, thresholds=None):
-    """Re-flag saved AI-led decisions with the current thresholds (no LLM calls).
-    Uses the judge's own weights; red flags are reported, not challenged."""
+    # Re-flag saved AI-led decisions with the current thresholds (no LLM calls).
+    # Uses the judge's own weights; red flags are reported, not challenged.
     th = thresholds or load_thresholds()
     graded = {}
     for a in entries:
@@ -149,8 +147,7 @@ def regrade(decisions, entries, blends, vol, calibration, thresholds=None):
     return graded, systematic_tilts(graded, th)
 
 
-# ------------------------------------------------------------------ challenge round
-
+# Challenge round
 SKEPTIC_PROMPT = """You are a skeptical risk reviewer on an investment committee. An AI \
 judge has produced a 10-year expected return for one asset class that departs from what \
 70 years of method backtests support. You receive the judge's estimate, its weights and \
@@ -210,7 +207,7 @@ def _evidence_payload(entry, decision, grade_result, macro_view):
 
 
 def check_rebuttal(reply, th):
-    """Python's check on the judge's reply. Returns (upheld, why)."""
+    # Python's check on the judge's reply. Returns (upheld, why).
     if reply["decision"] != "hold":
         return False, "judge chose to revert"
     if reply["category"] not in th["new_information_categories"]:
@@ -222,7 +219,7 @@ def check_rebuttal(reply, th):
 
 
 def challenge(asset, entry, decision, grade_result, macro_view, th, provider, model):
-    """Skeptic objection + one judge rebuttal. Returns a log dict with 'upheld'."""
+    # Skeptic objection + one judge rebuttal. Returns a log dict with 'upheld'.
     payload = json.dumps(_evidence_payload(entry, decision, grade_result, macro_view), indent=1)
     objection, note = llm.structured(SKEPTIC_PROMPT, "Inputs:\n" + payload, SKEPTIC_SCHEMA,
                                      provider=provider, model=model, max_tokens=3000)
@@ -237,13 +234,12 @@ def challenge(asset, entry, decision, grade_result, macro_view, th, provider, mo
     return {"upheld": upheld, "why": why, "objection": objection, "rebuttal": reply}
 
 
-# ------------------------------------------------------------------ full AI-led run
-
+# Full AI-led run
 def ai_led_judge(entries, blends, macro_view, vol, calibration, provider="openrouter", model=None,
                  thresholds=None):
-    """Run the AI-led judge, grade every asset, challenge the red ones.
-    Returns (decisions, note) in the same shape as judge.llm_judge, with a
-    'tripwire' entry per asset, or (None, reason) if every call failed."""
+    # Run the AI-led judge, grade every asset, challenge the red ones.
+    # Returns (decisions, note) in the same shape as judge.llm_judge, with a
+    # 'tripwire' entry per asset, or (None, reason) if every call failed.
     th = thresholds or load_thresholds()
     decisions, note = judge.llm_judge(entries, blends, macro_view, provider, model, mode="ai_led")
     if decisions is None:

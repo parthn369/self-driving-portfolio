@@ -1,31 +1,29 @@
-"""
-Macro scoring module — the quantitative half of the macro agent.
-
-Turns the macro panel into four dimension scores and a regime:
-
-  growth     (+ = economy stronger than usual)
-  inflation  (+ = inflation hotter than usual / above the 2% target)
-  policy     (+ = monetary policy tighter than usual)
-  financial  (+ = more financial stress than usual)
-
-  regime     expansion / late_cycle / recession / recovery, with a
-             probability for each (so later steps can blend instead of
-             switching hard between regimes)
-
-Design choices (all deliberate, all adjustable below):
-  * Point-in-time: every z-score uses only the trailing 10 years up to that
-    month, and each series is lagged by its typical publication delay, so
-    the historical regime series never "sees" data that was not out yet.
-    (Values are still the latest revised data, not first-release vintages.)
-  * The regime comes from the growth LEVEL and its 6-month DIRECTION
-    (the OECD "business-cycle clock"), tilted by inflation, policy and
-    financial stress:
-        growth above normal & rising   -> expansion
-        growth above normal & falling  -> late_cycle   (more so if policy tight / inflation hot)
-        growth below normal & falling  -> recession    (more so if financial stress)
-        growth below normal & rising   -> recovery
-  * NBER recession dates are NOT an input; they are only used to validate.
-"""
+# Macro scoring module - the quantitative half of the macro agent.
+#
+# Turns the macro panel into four dimension scores and a regime:
+#
+#   growth     (+ = economy stronger than usual)
+#   inflation  (+ = inflation hotter than usual / above the 2% target)
+#   policy     (+ = monetary policy tighter than usual)
+#   financial  (+ = more financial stress than usual)
+#
+#   regime     expansion / late_cycle / recession / recovery, with a
+#              probability for each (so later steps can blend instead of
+#              switching hard between regimes)
+#
+# Design choices (all deliberate, all adjustable below):
+#   * Point-in-time: every z-score uses only the trailing 10 years up to that
+#     month, and each series is lagged by its typical publication delay, so
+#     the historical regime series never "sees" data that was not out yet.
+#     (Values are still the latest revised data, not first-release vintages.)
+#   * The regime comes from the growth LEVEL and its 6-month DIRECTION
+#     (the OECD "business-cycle clock"), tilted by inflation, policy and
+#     financial stress:
+#         growth above normal & rising   -> expansion
+#         growth above normal & falling  -> late_cycle   (more so if policy tight / inflation hot)
+#         growth below normal & falling  -> recession    (more so if financial stress)
+#         growth below normal & rising   -> recovery
+#   * NBER recession dates are NOT an input; they are only used to validate.
 
 from pathlib import Path
 
@@ -89,16 +87,14 @@ INDICATORS = {
 REGIMES = ["expansion", "late_cycle", "recession", "recovery"]
 
 
-# ============================================================
 # Features
-# ============================================================
 
 def load_macro():
     return pd.read_csv(MACRO_FILE, parse_dates=["Month"]).set_index("Month").sort_index()
 
 
 def build_features(macro):
-    """Derived indicators not already in the macro panel, then publication lags."""
+    # Derived indicators not already in the macro panel, then publication lags.
     f = macro.copy()
     if "UNEMPLOYMENT" in f:
         u3 = f["UNEMPLOYMENT"].rolling(3).mean()
@@ -116,18 +112,16 @@ def build_features(macro):
 
 
 def rolling_z(series):
-    """Point-in-time z-score: uses only the trailing Z_WINDOW months."""
+    # Point-in-time z-score: uses only the trailing Z_WINDOW months.
     mean = series.rolling(Z_WINDOW, min_periods=Z_MIN_PERIODS).mean()
     std = series.rolling(Z_WINDOW, min_periods=Z_MIN_PERIODS).std()
     return ((series - mean) / std).clip(-3, 3)
 
 
-# ============================================================
 # Scores and regime
-# ============================================================
 
 def dimension_scores(features):
-    """Returns (scores DataFrame, indicator contributions DataFrame)."""
+    # Returns (scores DataFrame, indicator contributions DataFrame).
     contributions = {}
     scores = {}
     for dim, items in INDICATORS.items():
@@ -147,9 +141,9 @@ def dimension_scores(features):
 
 
 def regime_probabilities(scores):
-    """Softmax over four regime 'affinities'. Each affinity is a simple,
-    readable formula of the scores (g = growth, d = growth direction,
-    i = inflation, p = policy, f = financial stress)."""
+    # Softmax over four regime 'affinities'. Each affinity is a simple,
+    # readable formula of the scores (g = growth, d = growth direction,
+    # i = inflation, p = policy, f = financial stress).
     g, d = scores["growth"], scores["growth_direction"]
     i, p, f = scores["inflation"], scores["policy"], scores["financial"]
     above = lambda s: (s - TILT_THRESHOLD).clip(lower=0)  # noqa: E731
@@ -187,12 +181,10 @@ def run_scoring(macro=None):
     return regimes, contributions, features
 
 
-# ============================================================
 # Validation and the latest view
-# ============================================================
 
 def validate_against_nber(regimes, macro, start="1970-01-31"):
-    """How well the point-in-time regime lines up with official NBER recessions."""
+    # How well the point-in-time regime lines up with official NBER recessions.
     df = regimes[["regime"]].join(macro["NBER_RECESSION"]).loc[start:].dropna()
     in_rec = df["NBER_RECESSION"] == 1
     flagged = df["regime"] == "recession"
@@ -219,7 +211,7 @@ def validate_against_nber(regimes, macro, start="1970-01-31"):
 
 
 def top_drivers(contributions, month, n=3):
-    """Indicators pushing each dimension score the most in `month`."""
+    # Indicators pushing each dimension score the most in `month`.
     row = contributions.loc[month].dropna()
     drivers = {}
     for dim in INDICATORS:
@@ -230,7 +222,7 @@ def top_drivers(contributions, month, n=3):
 
 
 def latest_view(regimes, contributions, features, macro):
-    """The quantitative macro view for the most recent month with a regime."""
+    # The quantitative macro view for the most recent month with a regime.
     month = regimes["regime"].last_valid_index()
     r = regimes.loc[month]
 

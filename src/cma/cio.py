@@ -1,26 +1,24 @@
-"""
-CIO stage (Phase 4): the final portfolio and the board memo.
-
-Same split of work as the rest of the system: the LLM judges, Python computes
-and keeps the authority.
-
-  1. CIO agent (one LLM call). Reads the vote, the CRO verdicts, the peer
-     reviews and the risk report, then decides HOW MUCH of each candidate
-     portfolio to hold (a blend, or 100% in one). It never writes asset
-     weights itself. It also writes the reasoning: why this blend, the main
-     risks, the strongest argument against, and what would change its mind.
-  2. Guardrails (Python). Portfolios the CRO rejected get zero. Slivers below
-     MIN_SLICE are dropped. The blend is renormalised, turned into asset
-     weights and checked against every IPS hard rule. Because the hard rules
-     describe a convex set, a blend of compliant portfolios is compliant; the
-     check is still run, and a failure falls back to the vote winner.
-  3. No LLM (or an unusable answer): a rule-based blend, Borda points as
-     weights over the eligible portfolios. The memo says which one was used.
-  4. Final checks (Python). Forward-looking stats from the CMA, IPS soft
-     targets, and the crash test on months the blend was NOT built from.
-  5. Board memo (Python). Every number in the memo comes from code; only the
-     reasoning text comes from the LLM.
-"""
+# CIO stage (Phase 4): the final portfolio and the board memo.
+#
+# Same split of work as the rest of the system: the LLM judges, Python computes
+# and keeps the authority.
+#
+#   1. CIO agent (one LLM call). Reads the vote, the CRO verdicts, the peer
+#      reviews and the risk report, then decides HOW MUCH of each candidate
+#      portfolio to hold (a blend, or 100% in one). It never writes asset
+#      weights itself. It also writes the reasoning: why this blend, the main
+#      risks, the strongest argument against, and what would change its mind.
+#   2. Guardrails (Python). Portfolios the CRO rejected get zero. Slivers below
+#      MIN_SLICE are dropped. The blend is renormalised, turned into asset
+#      weights and checked against every IPS hard rule. Because the hard rules
+#      describe a convex set, a blend of compliant portfolios is compliant; the
+#      check is still run, and a failure falls back to the vote winner.
+#   3. No LLM (or an unusable answer): a rule-based blend, Borda points as
+#      weights over the eligible portfolios. The memo says which one was used.
+#   4. Final checks (Python). Forward-looking stats from the CMA, IPS soft
+#      targets, and the crash test on months the blend was NOT built from.
+#   5. Board memo (Python). Every number in the memo comes from code; only the
+#      reasoning text comes from the LLM.
 
 import json
 
@@ -78,11 +76,10 @@ def _schema(labels):
     }
 
 
-# ------------------------------------------------------------------ blend rules
-
+# Blend rules
 def rule_blend(vote):
-    """No-LLM decision: Borda points as weights over the eligible portfolios.
-    vote: DataFrame indexed by method with borda_points and eligible."""
+    # No-LLM decision: Borda points as weights over the eligible portfolios.
+    # vote: DataFrame indexed by method with borda_points and eligible.
     ok = vote[vote["eligible"].astype(bool)]
     if ok.empty:
         return {}
@@ -93,7 +90,7 @@ def rule_blend(vote):
 
 
 def clean_blend(raw, eligible, min_slice=MIN_SLICE):
-    """Guardrails on a proposed blend {method: share}. Returns {} if unusable."""
+    # Guardrails on a proposed blend {method: share}. Returns {} if unusable.
     b = {m: float(x) for m, x in raw.items() if m in eligible and np.isfinite(x) and x > 0}
     total = sum(b.values())
     if total <= 0:
@@ -105,14 +102,13 @@ def clean_blend(raw, eligible, min_slice=MIN_SLICE):
 
 
 def blend_weights(weights, blend):
-    """Asset weights of the blend. weights: DataFrame [asset x method]."""
+    # Asset weights of the blend. weights: DataFrame [asset x method].
     w = sum(weights[m] * x for m, x in blend.items())
     w = w.where(w.abs() > 1e-9, 0.0)
     return w / w.sum()
 
 
-# ------------------------------------------------------------------ the decision
-
+# The decision
 def _payload(review, macro_view, eligible):
     vote = review["vote"]
     peer = review["peer"]
@@ -141,8 +137,8 @@ def _payload(review, macro_view, eligible):
 
 
 def decide(review, weights, ips, cov, macro_view, provider="openrouter", model=None):
-    """review: the dict from review.run_review. Returns the decision dict:
-    blend {method: share}, weights (Series), source, text fields, notes."""
+    # review: the dict from review.run_review. Returns the decision dict:
+    # blend {method: share}, weights (Series), source, text fields, notes.
     vote = review["vote"]
     eligible = list(vote.index[vote["eligible"].astype(bool)])
     assets = list(weights.index)
@@ -192,12 +188,11 @@ def decide(review, weights, ips, cov, macro_view, provider="openrouter", model=N
             "cio_backup_used": "[backup used" in (note or ""), **text}
 
 
-# ------------------------------------------------------------------ final checks
-
+# Final checks
 def blend_stress(blend, ips, mu, rf, history):
-    """Crash test of the blend on months it was NOT built from: every candidate is
-    rebuilt without the test window (portfolio.out_of_sample_stress) and the same
-    blend of those rebuilt portfolios is held through the test window."""
+    # Crash test of the blend on months it was NOT built from: every candidate is
+    # rebuilt without the test window (portfolio.out_of_sample_stress) and the same
+    # blend of those rebuilt portfolios is held through the test window.
     methods = list(dict.fromkeys([*P.METHODS, *blend]))     # includes a researcher candidate if held
     _, split_weights = P.out_of_sample_stress(ips, mu, rf, history, methods=methods)
     rows = []
@@ -217,7 +212,7 @@ def blend_stress(blend, ips, mu, rf, history):
 
 
 def final_check(decision, mu, cov, rf, inflation, ips, history):
-    """Stats, IPS report and out-of-sample stress for the final portfolio and the 60/40."""
+    # Stats, IPS report and out-of-sample stress for the final portfolio and the 60/40.
     assets = list(mu.index)
     S = cov.loc[assets, assets].values
     stress = blend_stress(decision["blend"], ips, mu, rf, history)
@@ -235,14 +230,13 @@ def final_check(decision, mu, cov, rf, inflation, ips, history):
     return out
 
 
-# ------------------------------------------------------------------ board memo
-
+# Board memo
 def _pct(x, d=1):
     return "n/a" if x is None or pd.isna(x) else f"{x:.{d}%}"
 
 
 def _committee_lines(review, decision):
-    """One memo line naming the model family behind each committee role (mixed runs)."""
+    # One memo line naming the model family behind each committee role (mixed runs).
     com = review.get("committee")
     if not com:
         return []
@@ -260,7 +254,7 @@ def _committee_lines(review, decision):
 
 
 def board_memo(decision, check, review, weights, cma_table, macro_view, ips, meta):
-    """meta: {as_of, cma_judge, cma_mode, dry_run}. Returns markdown."""
+    # meta: {as_of, cma_judge, cma_mode, dry_run}. Returns markdown.
     w = decision["weights"]
     b = weights["benchmark"].reindex(w.index).fillna(0)
     f, k = check["final"], check["benchmark"]

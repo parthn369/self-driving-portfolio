@@ -1,31 +1,29 @@
-"""
-LLM provider switch for the agents' judgment steps (macro review, CMA judge).
-
-One function, `structured(...)`: send a system prompt + user content, get back
-a dict that matches a JSON schema — or (None, reason) so the caller can fall
-back to its Python-only result. The provider is a setting:
-
-  "ollama"     local open-source model through Ollama (free, private, runs on
-               this Mac). Default model qwen3.5:9b: the strongest model that
-               fits 16 GB of memory with room for long prompts.
-  "mlx"        the same kind of local model through Apple's MLX framework —
-               usually faster than Ollama on Apple-silicon Macs. MLX cannot
-               force the output format, so the schema is given in the prompt
-               and the answer is validated (with one retry) like the others.
-  "openrouter" hosted open-source models (OpenRouter). Default is a FREE
-               120B model; much stronger judgment than what fits on a 16 GB Mac.
-               Needs OPENROUTER_API_KEY (free account at openrouter.ai).
-  "groq"       hosted open-source models on Groq's fast hardware (70B default,
-               free tier with rate limits). Needs GROQ_API_KEY (console.groq.com).
-  "anthropic"  Claude through the API (billed per call on a Console account,
-               separate from a Claude subscription).
-
-Hosted providers receive the prompt (public market data and our model
-outputs only). Free models on OpenRouter may log prompts.
-
-Both are asked for output constrained to the schema; the result is also
-validated here, and one retry is made with the validation error if it fails.
-"""
+# LLM provider switch for the agents' judgment steps (macro review, CMA judge).
+#
+# One function, `structured(...)`: send a system prompt + user content, get back
+# a dict that matches a JSON schema - or (None, reason) so the caller can fall
+# back to its Python-only result. The provider is a setting:
+#
+#   "ollama"     local open-source model through Ollama (free, private, runs on
+#                this Mac). Default model qwen3.5:9b: the strongest model that
+#                fits 16 GB of memory with room for long prompts.
+#   "mlx"        the same kind of local model through Apple's MLX framework -
+#                usually faster than Ollama on Apple-silicon Macs. MLX cannot
+#                force the output format, so the schema is given in the prompt
+#                and the answer is validated (with one retry) like the others.
+#   "openrouter" hosted open-source models (OpenRouter). Default is a FREE
+#                120B model; much stronger judgment than what fits on a 16 GB Mac.
+#                Needs OPENROUTER_API_KEY (free account at openrouter.ai).
+#   "groq"       hosted open-source models on Groq's fast hardware (70B default,
+#                free tier with rate limits). Needs GROQ_API_KEY (console.groq.com).
+#   "anthropic"  Claude through the API (billed per call on a Console account,
+#                separate from a Claude subscription).
+#
+# Hosted providers receive the prompt (public market data and our model
+# outputs only). Free models on OpenRouter may log prompts.
+#
+# Both are asked for output constrained to the schema; the result is also
+# validated here, and one retry is made with the validation error if it fails.
 
 import json
 import re
@@ -67,12 +65,12 @@ OLLAMA_MAX_CONTEXT = 32768      # tokens; bigger contexts need more memory
 
 def structured(system, user, schema, provider="ollama", model=None,
                max_tokens=16000, think=False, timeout=1800):
-    """Returns (dict, note) on success or (None, reason) on failure.
-
-    think: Ollama only. Off by default: a 9B model with thinking on spent a
-    whole 2,000-token budget reasoning about a one-line question (2 minutes, no
-    answer); with it off the same question took 3 seconds and was correct.
-    Claude always uses adaptive thinking."""
+    # Returns (dict, note) on success or (None, reason) on failure.
+    #
+    # think: Ollama only. Off by default: a 9B model with thinking on spent a
+    # whole 2,000-token budget reasoning about a one-line question (2 minutes, no
+    # answer); with it off the same question took 3 seconds and was correct.
+    # Claude always uses adaptive thinking.
     if model is None and provider == "openrouter":
         return _with_fallbacks(system, user, schema, max_tokens, think, timeout)
     model = model or DEFAULT_MODELS[provider]
@@ -112,9 +110,9 @@ _UNAVAILABLE = ("could not serve", "returned no answer", "error 5", "timed out",
 
 
 def _with_fallbacks(system, user, schema, max_tokens, think, timeout):
-    """OpenRouter without an explicit model: the model that already worked this
-    session, else the fallback list in order. Key, rate-limit and schema problems
-    are returned straight away (another model would not fix them)."""
+    # OpenRouter without an explicit model: the model that already worked this
+    # session, else the fallback list in order. Key, rate-limit and schema problems
+    # are returned straight away (another model would not fix them).
     import threading
     lock = _with_fallbacks.__dict__.setdefault("lock", threading.Lock())
     tried = []
@@ -144,22 +142,22 @@ def _with_fallbacks(system, user, schema, max_tokens, think, timeout):
 
 
 def model_of(note):
-    """The model named in a call note ('judged by <model> (...)'), or None."""
+    # The model named in a call note ('judged by <model> (...)'), or None.
     m = re.search(r"judged by (\S+)", note or "")
     return m.group(1) if m else None
 
 
 def structured_with_backup(system, user, schema, provider="openrouter", model=None,
                            max_tokens=16000, **kw):
-    """One committee call on an assigned model, with the original setup as backup.
-
-    Mixed-model committee (see review.COMMITTEE_MODELS): each role is assigned a model
-    from a different family, because if every agent shares one base model their errors
-    may be correlated (the paper's "LLM monoculture" risk, Ang, Azimbayev & Kim 2026,
-    section 5). If the assigned model gives no usable answer, the call is repeated
-    with the original single-model setup (provider default plus its fallback chain),
-    so a failed model costs diversity, never the answer. model=None is exactly the
-    original behaviour. Returns (dict, note); the note names the model that answered."""
+    # One committee call on an assigned model, with the original setup as backup.
+    #
+    # Mixed-model committee (see review.COMMITTEE_MODELS): each role is assigned a model
+    # from a different family, because if every agent shares one base model their errors
+    # may be correlated (the paper's "LLM monoculture" risk, Ang, Azimbayev & Kim 2026,
+    # section 5). If the assigned model gives no usable answer, the call is repeated
+    # with the original single-model setup (provider default plus its fallback chain),
+    # so a failed model costs diversity, never the answer. model=None is exactly the
+    # original behaviour. Returns (dict, note); the note names the model that answered.
     if model is None:
         return structured(system, user, schema, provider=provider, max_tokens=max_tokens, **kw)
     data, note = structured(system, user, schema, provider=provider, model=model,
@@ -178,10 +176,10 @@ PROBE_SCHEMA = {"type": "object", "properties": {"answer": {"type": "integer"}},
 
 
 def probe(models, provider="openrouter", timeout=120):
-    """Quick availability test: one tiny structured question per model.
-    Returns {model: (ok, note)}. Used before a mixed-model committee run so a
-    model that is down is swapped for the backup straight away, not after a
-    long timeout on every call."""
+    # Quick availability test: one tiny structured question per model.
+    # Returns {model: (ok, note)}. Used before a mixed-model committee run so a
+    # model that is down is swapped for the backup straight away, not after a
+    # long timeout on every call.
     out = {}
     for m in dict.fromkeys(models):
         if m is None:
@@ -208,8 +206,7 @@ def _parse_json(text):
     return json.loads(text)
 
 
-# ------------------------------------------------------------------ Ollama
-
+# Ollama
 def _ollama(system, user, schema, model, max_tokens, think, timeout):
     try:
         tags = requests.get(f"{OLLAMA_URL}/api/tags", timeout=5).json()
@@ -254,8 +251,7 @@ def _ollama(system, user, schema, model, max_tokens, think, timeout):
     return data, f"judged by {model} (local, Ollama, {secs:.0f}s, context {num_ctx} tokens)"
 
 
-# ------------------------------------------------------------------ MLX
-
+# MLX
 def _mlx(system, user, schema, model, max_tokens, think, timeout):
     try:
         from mlx_lm import load, stream_generate
@@ -297,10 +293,9 @@ def _mlx(system, user, schema, model, max_tokens, think, timeout):
     return data, f"judged by {model.split('/')[-1]} (local, MLX{stats})"
 
 
-# ------------------------------------------------------------------ hosted open models
-
+# Hosted open models
 def _hosted(name):
-    """Build the call function for an OpenAI-compatible hosted service."""
+    # Build the call function for an OpenAI-compatible hosted service.
     cfg = HOSTED[name]
 
     def call(system, user, schema, model, max_tokens, think, timeout):
@@ -389,8 +384,8 @@ def _hosted(name):
 
 
 def _post_with_retry(url, headers, body, timeout, attempts=3, pause=15):
-    """POST, retrying transient failures (rate limit, server error, or an HTTP 200
-    reply that carries an error instead of an answer) after a short pause."""
+    # POST, retrying transient failures (rate limit, server error, or an HTTP 200
+    # reply that carries an error instead of an answer) after a short pause.
     for i in range(attempts):
         r = requests.post(url, headers=headers, json=body, timeout=timeout)
         transient = r.status_code == 429 or r.status_code >= 500
@@ -406,7 +401,7 @@ def _post_with_retry(url, headers, body, timeout, attempts=3, pause=15):
 
 
 def _error_text(r):
-    """The provider's own error message, short."""
+    # The provider's own error message, short.
     try:
         err = r.json().get("error") or {}
         msg = err.get("message") or r.text
@@ -416,8 +411,8 @@ def _error_text(r):
 
 
 def _model_listed(name, headers, model):
-    """Say whether the model is in the provider's catalogue (it can be listed but
-    unavailable to this account, e.g. because of OpenRouter privacy settings)."""
+    # Say whether the model is in the provider's catalogue (it can be listed but
+    # unavailable to this account, e.g. because of OpenRouter privacy settings).
     try:
         ids = {m["id"] for m in requests.get(f"{HOSTED[name]['url']}/models", headers=headers,
                                              timeout=20).json().get("data", [])}
@@ -439,8 +434,7 @@ def _available_models(name, headers):
         return "could not list available models"
 
 
-# ------------------------------------------------------------------ Anthropic
-
+# Anthropic
 def _anthropic(system, user, schema, model, max_tokens, think, timeout):
     try:
         import anthropic

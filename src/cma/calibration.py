@@ -1,22 +1,20 @@
-"""
-Calibration — turns backtests and statistical inference into the numbers the
-CMA build uses instead of hand-set values. Writes config/method_calibration.yaml.
-
-  Method weights      inverse-MSE weights from 10-year forecast backtests (cma/backtest.py)
-  Forecast intervals  each group's combined-forecast error quantiles (5% / 95%)
-  Style shrink        share of the long-run style gap that survived after 1990
-  Equity band         standard deviation of 10-year style-vs-large gaps since 1990
-  Commodities         excess return = inflation + real spot change + roll yield,
-                      each measured on DBC / IMF spot data with bootstrap intervals
-  Gold                real-price reversion forecast (point-in-time regression)
-  Term premium        historical ex-post estimate (the live value comes from the Fed model)
-  Credit (IG, HY)     weights from a Moody's Baa backtest (1946-2016); ranges from REAL fund
-                      returns that include defaults (Vanguard VWESX for IG, VWEHX for HY,
-                      1980-2016), forecast = starting yield - expected loss - fund fee
-
-Each item records its sample, effective number of independent 10-year periods,
-and method, so the CMA report can say exactly what is estimated and how well.
-"""
+# Calibration - turns backtests and statistical inference into the numbers the
+# CMA build uses instead of hand-set values. Writes config/method_calibration.yaml.
+#
+#   Method weights      inverse-MSE weights from 10-year forecast backtests (cma/backtest.py)
+#   Forecast intervals  each group's combined-forecast error quantiles (5% / 95%)
+#   Style shrink        share of the long-run style gap that survived after 1990
+#   Equity band         standard deviation of 10-year style-vs-large gaps since 1990
+#   Commodities         excess return = inflation + real spot change + roll yield,
+#                       each measured on DBC / IMF spot data with bootstrap intervals
+#   Gold                real-price reversion forecast (point-in-time regression)
+#   Term premium        historical ex-post estimate (the live value comes from the Fed model)
+#   Credit (IG, HY)     weights from a Moody's Baa backtest (1946-2016); ranges from REAL fund
+#                       returns that include defaults (Vanguard VWESX for IG, VWEHX for HY,
+#                       1980-2016), forecast = starting yield - expected loss - fund fee
+#
+# Each item records its sample, effective number of independent 10-year periods,
+# and method, so the CMA report can say exactly what is estimated and how well.
 
 from datetime import date
 from pathlib import Path
@@ -67,7 +65,7 @@ def _block_bootstrap_mean(x, n=5000, block=12):
 
 
 def _yahoo_monthly(ticker, cache_dir=h.DATA_DIR / "raw" / "credit"):
-    """Monthly total returns (adjusted close) for a fund; cached so reruns work offline."""
+    # Monthly total returns (adjusted close) for a fund; cached so reruns work offline.
     import time
     import requests
     cache = cache_dir / f"{ticker.lower()}_monthly_returns.csv"
@@ -92,8 +90,8 @@ def _yahoo_monthly(ticker, cache_dir=h.DATA_DIR / "raw" / "credit"):
 
 
 def _credit_groups(x, rf, assumptions):
-    """IG and HY groups: method weights from the Baa proxy backtest, forecast-error
-    ranges from real fund returns (defaults included)."""
+    # IG and HY groups: method weights from the Baa proxy backtest, forecast-error
+    # ranges from real fund returns (defaults included).
     f, r_fwd, proxy = bt.credit_forecasts(x, rf, assumptions["ig_expected_credit_loss"])
     t, sm, _ = bt.score(f, r_fwd)
     baa = bt.load_baa()
@@ -134,7 +132,7 @@ def run():
            "groups": {}, "parameters": {}}
     large = full["US_LARGE_CAP_RETURN_PCT"].dropna()
 
-    # ---- US equity (US Large Cap)
+    # US equity (US Large Cap)
     fe, re_ = bt.equity_forecasts(x, full, rf)
     t, sm, _ = bt.score(fe, re_, methods=EQUITY_METHODS)
     out["groups"]["us_equity"] = _group_record(
@@ -142,13 +140,13 @@ def run():
         "Normal CAPE = 30-year rolling median (beat all-history and 20-year medians).")
     large_fund = (fe[EQUITY_METHODS] * t["weight"]).sum(axis=1, min_count=len(EQUITY_METHODS))
 
-    # ---- US styles
+    # US styles
     for style, (f, r) in bt.style_forecasts(x, full, rf, large_fund, shrink=0.5).items():
         ts, ss, _ = bt.score(f, r)
         key = style.replace("_RETURN_PCT", "").lower()
         out["groups"][key] = _group_record(ts, ss, _vol(full[style].dropna(), ss["start"], ss["end"]))
 
-    # ---- Treasury and cash
+    # Treasury and cash
     ft, rt = bt.treasury_forecasts(x, s, rf)
     t, sm, _ = bt.score(ft, rt)
     out["groups"]["treasury"] = _group_record(
@@ -158,14 +156,14 @@ def run():
     t, sm, _ = bt.score(fc, rc)
     out["groups"]["cash"] = _group_record(t, sm, 0.01, "Error measured on the average cash rate over 10 years.")
 
-    # ---- Credit (IG, HY)
+    # Credit (IG, HY)
     from cma.ips import load_market_inputs
     a = load_market_inputs()["assumptions"]
     assumptions = {k[:-4] if k.endswith("_pct") else k: (v / 100 if k.endswith("_pct") else v)
                    for k, v in a.items()}
     out["groups"].update(_credit_groups(x, rf, assumptions))
 
-    # ---- Gold
+    # Gold
     fg, rg, meta = bt.gold_forecasts()
     t, sm, _ = bt.score(fg, rg, start="1972-01-31")
     gold_r = bt.load_gold_level().pct_change().dropna()
@@ -190,7 +188,7 @@ def run():
         "method": "Regression of next-10-year real gold return on log(gold / CPI), fitted on completed windows",
     }
 
-    # ---- Style shrink and equity band
+    # Style shrink and equity band
     ratios, sds = {}, {}
     for style in STYLES:
         gap_m = (np.log1p(full[style]) - np.log1p(large)).loc[:bt.OUTCOME_CUTOFF]
@@ -213,7 +211,7 @@ def run():
         "method": "Standard deviation of 10-year style-minus-large returns, windows starting 1990 to the cutoff",
     }
 
-    # ---- Commodities: decomposition with bootstrap intervals
+    # Commodities: decomposition with bootstrap intervals
     dbc = h.load_full_history("risk")["COMMODITIES_RETURN_PCT"].dropna()
     imf = pd.read_csv(h.DATA_DIR / "raw" / "commodities" / "commodities_monthly_returns.csv")
     spot = pd.Series(imf.iloc[:, 1].values / 100, index=bt.month_end(imf.iloc[:, 0]))
@@ -233,7 +231,7 @@ def run():
                   "expected excess = expected inflation + real spot change + roll yield",
     }
 
-    # ---- Term premium (historical ex-post estimate)
+    # Term premium (historical ex-post estimate)
     out["parameters"]["term_premium_historical"] = {
         "value": round(float(x["tp_hat"].dropna().iloc[-1]), 5),
         "method": "Mean of 10Y yield minus realized average cash over the next 10 years, 1926 onward",

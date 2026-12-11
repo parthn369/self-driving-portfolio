@@ -1,26 +1,24 @@
-"""
-Technical method library — momentum and trend signals. Pure Python.
-
-Evidence (data analysis E14): 12-month time-series momentum was statistically
-significant only for Treasuries; hit rates were 53-60%, and any predictive
-power fades within about a year. Over a 10-year CMA horizon that is worth
-very little, so this module produces:
-  * a signal score in [-1, +1] per asset (shown to the judge as context)
-  * a tiny expected-return tilt, capped at ±MAX_TILT per year, scaled down by
-    how many of the horizon's years the signal can plausibly affect.
-"""
+# Technical method library - momentum and trend signals. Pure Python.
+#
+# Evidence (data analysis E14): 12-month time-series momentum was statistically
+# significant only for Treasuries; hit rates were 53-60%, and any predictive
+# power fades within about a year. Over a 10-year CMA horizon that is worth
+# very little, so this module produces:
+#   * a signal score in [-1, +1] per asset (shown to the judge as context)
+#   * a tiny expected-return tilt, capped at +/-MAX_TILT per year, scaled down by
+#     how many of the horizon's years the signal can plausibly affect.
 
 import numpy as np
 import pandas as pd
 
 from cma import historical as h
 
-MAX_TILT = 0.0025          # ±0.25%/yr before horizon scaling
+MAX_TILT = 0.0025          # +/-0.25%/yr before horizon scaling
 SIGNAL_LIFETIME_YEARS = 1  # momentum fades within ~1 year (E14)
 
 
 def signals(full=None):
-    """Latest momentum / trend readings per asset (excluding cash)."""
+    # Latest momentum / trend readings per asset (excluding cash).
     full = h.load_full_history("risk") if full is None else full
     rf = full[h.CASH]
     rows = {}
@@ -43,8 +41,8 @@ def signals(full=None):
 
 
 def technical_tilt(asset, sig, horizon_years):
-    """Candidate in the same format as the fundamental methods. Not an
-    expected-return estimate by itself: the judge adds `tilt` to its blend."""
+    # Candidate in the same format as the fundamental methods. Not an
+    # expected-return estimate by itself: the judge adds `tilt` to its blend.
     if asset not in sig.index:
         return None
     s = sig.loc[asset]

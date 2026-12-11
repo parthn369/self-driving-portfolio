@@ -1,28 +1,26 @@
-"""
-Monitoring layer: what happens AFTER the committee's decision. Pure Python.
-
-The IPS and the CRO set rules for running the portfolio between reviews:
-
-  drift        rebalance off-cycle if any asset drifts more than 5 points from its
-               target (IPS: process.rebalance_drift_trigger)
-  review       flag the portfolio for a risk review when it is 15% below its peak
-               (CRO conditions on the live run: -15% to -20% triggers)
-  de-risk      at 20% below its peak, move to the Min Variance portfolio (the least
-               risky IPS-compliant portfolio the committee already reviewed) ...
-  re-risk      ... and return to the chosen portfolio once the loss has recovered to
-               10% below the peak
-
-All thresholds were set from the IPS and the CRO's written conditions BEFORE any test
-(see analysis/monitoring_rules_test.ipynb), and are not tuned on results.
-
-`simulate` replays a portfolio month by month with these rules: weights drift with
-returns, scheduled rebalances come from a list of target weights (for example the
-walk-forward log), and trading costs apply to every trade. With every rule off it
-reproduces portfolio.walk_forward exactly.
-
-`check` is the monthly monitoring report for a live portfolio: each rule, its
-threshold, today's reading and whether it is breached.
-"""
+# Monitoring layer: what happens AFTER the committee's decision. Pure Python.
+#
+# The IPS and the CRO set rules for running the portfolio between reviews:
+#
+#   drift        rebalance off-cycle if any asset drifts more than 5 points from its
+#                target (IPS: process.rebalance_drift_trigger)
+#   review       flag the portfolio for a risk review when it is 15% below its peak
+#                (CRO conditions on the live run: -15% to -20% triggers)
+#   de-risk      at 20% below its peak, move to the Min Variance portfolio (the least
+#                risky IPS-compliant portfolio the committee already reviewed) ...
+#   re-risk      ... and return to the chosen portfolio once the loss has recovered to
+#                10% below the peak
+#
+# All thresholds were set from the IPS and the CRO's written conditions BEFORE any test
+# (see analysis/monitoring_rules_test.ipynb), and are not tuned on results.
+#
+# `simulate` replays a portfolio month by month with these rules: weights drift with
+# returns, scheduled rebalances come from a list of target weights (for example the
+# walk-forward log), and trading costs apply to every trade. With every rule off it
+# reproduces portfolio.walk_forward exactly.
+#
+# `check` is the monthly monitoring report for a live portfolio: each rule, its
+# threshold, today's reading and whether it is breached.
 
 import numpy as np
 import pandas as pd
@@ -40,7 +38,7 @@ NO_RULES = {"drift": None, "dd_review": None, "dd_derisk": None, "dd_recover": N
 
 
 def rules_from_ips(ips):
-    """The monitoring thresholds as written in the IPS process section (RULES if absent)."""
+    # The monitoring thresholds as written in the IPS process section (RULES if absent).
     p = ips.get("process") or {}
     return {"drift": p.get("rebalance_drift_trigger", RULES["drift"]),
             "dd_review": p.get("drawdown_review", RULES["dd_review"]),
@@ -49,13 +47,13 @@ def rules_from_ips(ips):
 
 
 def simulate(returns, targets, safe=None, rules=RULES, cost_bps=10):
-    """Month-by-month replay of one portfolio with monitoring rules.
-
-    returns  monthly asset returns (decimals), columns = assets
-    targets  {date: weights Series}: the scheduled target set at the END of that month
-    safe     {date: weights Series}: the de-risk portfolio known at that date (needed
-             only when dd_derisk is set); the latest one on or before a date is used
-    Returns (monthly net returns Series, events DataFrame, annual turnover)."""
+    # Month-by-month replay of one portfolio with monitoring rules.
+    #
+    # returns  monthly asset returns (decimals), columns = assets
+    # targets  {date: weights Series}: the scheduled target set at the END of that month
+    # safe     {date: weights Series}: the de-risk portfolio known at that date (needed
+    #          only when dd_derisk is set); the latest one on or before a date is used
+    # Returns (monthly net returns Series, events DataFrame, annual turnover).
     rules = {**NO_RULES, **(rules or {})}
     assets = list(returns.columns)
     dates = sorted(targets)
@@ -119,20 +117,20 @@ def simulate(returns, targets, safe=None, rules=RULES, cost_bps=10):
 
 
 def targets_from_log(wlog, method, assets):
-    """Scheduled targets of one method from a portfolio.walk_forward weights log."""
+    # Scheduled targets of one method from a portfolio.walk_forward weights log.
     d = wlog[wlog["method"] == method].set_index("date")[assets]
     return {pd.Timestamp(k): v for k, v in d.iterrows()}
 
 
 def check(weights, ips, cov, history, peak_window=None, rules=None, target=None):
-    """Monthly monitoring report for a live portfolio.
-
-    weights  current weights (Series by asset); target = the committee's target weights
-             (defaults to weights, i.e. right after a rebalance)
-    cov      the forward covariance (annual)
-    history  monthly returns; the portfolio's recent path is replayed with today's
-             weights to read its drawdown and realised volatility
-    Returns a DataFrame: rule, threshold, reading, status."""
+    # Monthly monitoring report for a live portfolio.
+    #
+    # weights  current weights (Series by asset); target = the committee's target weights
+    #          (defaults to weights, i.e. right after a rebalance)
+    # cov      the forward covariance (annual)
+    # history  monthly returns; the portfolio's recent path is replayed with today's
+    #          weights to read its drawdown and realised volatility
+    # Returns a DataFrame: rule, threshold, reading, status.
     rules = rules or rules_from_ips(ips)
     assets = list(weights.index)
     w = weights.reindex(assets).fillna(0.0).values

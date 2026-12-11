@@ -1,25 +1,23 @@
-"""
-Forward-looking covariance for the CMA horizon. Pure Python.
-
-  volatility_i = w_recent × EWMA vol + (1 − w_recent) × long-run vol
-                 then scaled for the macro regime (recession probability)
-  correlation  = w_corr_recent × EWMA corr + (1 − w_corr_recent) × 2007–2026 corr
-                 then tilted toward the high-inflation correlations when the
-                 macro agent reads inflation as elevated
-  covariance   = D · correlation · D, repaired to be positive definite
-
-Why blend (not just EWMA)? EWMA won the 12-month-ahead horse race (E15), but
-the CMA horizon is 10 years: volatility shocks fade within months to a couple
-of years, so most of a 10-year period looks like the long run. Correlation
-regimes last longer (the stock–bond sign held for ~20 years before 2022), so
-recent correlations keep more weight.
-
-Long-run volatility uses data since 1973 (modern era), not 1926: the Great
-Depression and war-time stale prices (equity vol 31-45%) would overstate a
-10-year forward volatility.
-
-Inputs are the files written by run_historical.ipynb and macro_agent.ipynb.
-"""
+# Forward-looking covariance for the CMA horizon. Pure Python.
+#
+#   volatility_i = w_recent * EWMA vol + (1 - w_recent) * long-run vol
+#                  then scaled for the macro regime (recession probability)
+#   correlation  = w_corr_recent * EWMA corr + (1 - w_corr_recent) * 2007-2026 corr
+#                  then tilted toward the high-inflation correlations when the
+#                  macro agent reads inflation as elevated
+#   covariance   = D * correlation * D, repaired to be positive definite
+#
+# Why blend (not just EWMA)? EWMA won the 12-month-ahead horse race (E15), but
+# the CMA horizon is 10 years: volatility shocks fade within months to a couple
+# of years, so most of a 10-year period looks like the long run. Correlation
+# regimes last longer (the stock-bond sign held for ~20 years before 2022), so
+# recent correlations keep more weight.
+#
+# Long-run volatility uses data since 1973 (modern era), not 1926: the Great
+# Depression and war-time stale prices (equity vol 31-45%) would overstate a
+# 10-year forward volatility.
+#
+# Inputs are the files written by run_historical.ipynb and macro_agent.ipynb.
 
 import json
 
@@ -43,7 +41,7 @@ MACRO = h.PROCESSED / "macro"
 
 
 def _nearest_psd_corr(c):
-    """Clip negative eigenvalues and rescale to a valid correlation matrix."""
+    # Clip negative eigenvalues and rescale to a valid correlation matrix.
     vals, vecs = np.linalg.eigh(c)
     vals = np.clip(vals, 1e-6, None)
     m = vecs @ np.diag(vals) @ vecs.T
@@ -72,7 +70,7 @@ def forward_covariance(params=PARAMS):
         long_vol.append(v)
     long_vol = np.array(long_vol)
 
-    # ---- volatility: recent vs long run, then regime scaling
+    # Volatility: recent vs long run, then regime scaling
     w = params["w_recent_vol"]
     vol = w * ewma_vol + (1 - w) * long_vol
 
@@ -87,7 +85,7 @@ def forward_covariance(params=PARAMS):
     regime_mult = 1 + params["regime_vol_weight"] * p_rec * (ratio - 1)
     vol = vol * regime_mult
 
-    # ---- correlation: recent vs window, then inflation tilt
+    # Correlation: recent vs window, then inflation tilt
     wc = params["w_recent_corr"]
     corr = wc * ewma_corr.values + (1 - wc) * window_corr.values
     infl_score = macro_view["scores"]["inflation"]

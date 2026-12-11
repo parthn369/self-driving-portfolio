@@ -1,19 +1,17 @@
-"""
-Fundamental method library — forward-looking expected returns from today's
-yields and valuations. Pure Python (no LLM). Used by every per-asset judge.
-
-Every method returns a candidate dict:
-    {"method", "value", "confidence", "components", "rationale", "available", "missing"}
-  value       expected NOMINAL return per year over the IPS horizon, compound
-              (geometric), as a decimal (0.05 = 5%)
-  confidence  0..1 — how much the method deserves to be trusted for this asset.
-              Set from the data-analysis evidence:
-                bond yield -> bond return     R² 0.78  -> high (0.8)
-                CAPE -> 10y equity return     R² 0.25  -> moderate (0.4–0.5)
-                assets with no cash flows (gold, commodities) -> low (0.25–0.3)
-  available   False when an input is missing; `missing` says which, and the
-              method is skipped rather than guessed.
-"""
+# Fundamental method library - forward-looking expected returns from today's
+# yields and valuations. Pure Python (no LLM). Used by every per-asset judge.
+#
+# Every method returns a candidate dict:
+#     {"method", "value", "confidence", "components", "rationale", "available", "missing"}
+#   value       expected NOMINAL return per year over the IPS horizon, compound
+#               (geometric), as a decimal (0.05 = 5%)
+#   confidence  0..1 - how much the method deserves to be trusted for this asset.
+#               Set from the data-analysis evidence:
+#                 bond yield -> bond return     R^2 0.78  -> high (0.8)
+#                 CAPE -> 10y equity return     R^2 0.25  -> moderate (0.4-0.5)
+#                 assets with no cash flows (gold, commodities) -> low (0.25-0.3)
+#   available   False when an input is missing; `missing` says which, and the
+#               method is skipped rather than guessed.
 
 import numpy as np
 import pandas as pd
@@ -40,9 +38,7 @@ def candidate(method, value=None, confidence=0.0, components=None, rationale="",
     }
 
 
-# ============================================================
 # Context: everything the methods need, built once
-# ============================================================
 
 def build_context():
     ips = load_ips()
@@ -85,7 +81,7 @@ def build_context():
         ctx[f"{region}_real_eps_growth"] = (None if g is None else
                                             (g - 100 * ctx["assumptions"][f"{region}_eps_dilution"]) / 100)
 
-    # ---- US Large Cap valuation: Shiller, optionally overridden by market_inputs
+    # US Large Cap valuation: Shiller, optionally overridden by market_inputs
     shiller = val.dropna(subset=["CAPE", "DIVIDEND_YIELD_PCT"]).iloc[-1]
     over = inputs["us_large_cap"]
     ctx["us_cape"] = over["cape"] or shiller["CAPE"]
@@ -142,9 +138,7 @@ def _stale_factor(ctx):
     return STALE_CONFIDENCE_FACTOR if ctx["us_val_stale"] else 1.0
 
 
-# ============================================================
 # Cash and bonds
-# ============================================================
 
 def cash_current_tbill(ctx):
     return candidate("current_tbill", ctx["tbill"], 0.5,
@@ -161,7 +155,7 @@ def cash_curve_implied(ctx):
 
 
 def treasury_yield(ctx, duration=6.0):
-    """Intermediate Treasury index (duration ~6): interpolate the 5Y and 10Y yields."""
+    # Intermediate Treasury index (duration ~6): interpolate the 5Y and 10Y yields.
     y = ctx["y5"] + (ctx["y10"] - ctx["y5"]) * (duration - 5) / 5
     return candidate("yield_to_maturity", y, 0.8,
                      {"treasury_5y": ctx["y5"], "treasury_10y": ctx["y10"], "duration": duration},
@@ -199,14 +193,12 @@ def credit_spread_build(ctx, which, duration):
                      "A cross-check on the yield method.")
 
 
-# ============================================================
 # Equities
-# ============================================================
 
 def equity_inverse_gordon(ctx, cape, div_yield, label, conf=0.5, cape_normal=None, real_growth=None):
-    """Grinold-Kroner building blocks: dividend yield + real EPS growth +
-    inflation + valuation change (CAPE closes part of its gap to 'normal').
-    cape_normal: the market's own normal CAPE; defaults to the US normal."""
+    # Grinold-Kroner building blocks: dividend yield + real EPS growth +
+    # inflation + valuation change (CAPE closes part of its gap to 'normal').
+    # cape_normal: the market's own normal CAPE; defaults to the US normal.
     if cape is None or div_yield is None:
         return candidate("inverse_gordon", missing=f"current CAPE and dividend yield for {label}",
                          rationale="Needs current valuation inputs (market_inputs.yaml).")
@@ -261,17 +253,17 @@ def us_large_methods(ctx):
 
 
 def us_large_fundamental(ctx):
-    """Confidence-weighted US Large Cap fundamental estimate (an anchor for
-    relative and equilibrium methods)."""
+    # Confidence-weighted US Large Cap fundamental estimate (an anchor for
+    # relative and equilibrium methods).
     cands = [c for c in us_large_methods(ctx) if c["available"]]
     w = np.array([c["confidence"] for c in cands])
     return float(np.dot(w, [c["value"] for c in cands]) / w.sum())
 
 
 def style_relative_to_large(ctx, asset, conf=0.35):
-    """US Small / Value / Growth: US Large's fundamental estimate plus a shrunk
-    share of the style's long-run return gap. Keeps the equity cluster
-    consistent (the four are 0.92–0.95 correlated)."""
+    # US Small / Value / Growth: US Large's fundamental estimate plus a shrunk
+    # share of the style's long-run return gap. Keeps the equity cluster
+    # consistent (the four are 0.92-0.95 correlated).
     full = ctx["full_return"]
     gap = h.annualized_return(full[asset].dropna()) - h.annualized_return(full[LARGE].dropna())
     shrink = ctx["assumptions"]["style_premium_shrink"]
@@ -287,7 +279,7 @@ def style_relative_to_large(ctx, asset, conf=0.35):
 
 
 def equilibrium_beta(ctx, asset, conf=0.3):
-    """CAPM-style anchor: cash + beta to US Large × US Large's expected premium."""
+    # CAPM-style anchor: cash + beta to US Large * US Large's expected premium.
     beta = ctx["beta_vs_large"][asset]
     prem = us_large_fundamental(ctx) - ctx["cash_expected"]
     value = ctx["cash_expected"] + beta * prem
@@ -325,9 +317,7 @@ def reit_dividend_growth(ctx, conf=0.45):
                      "REIT dividend yield + small real dividend growth + inflation.")
 
 
-# ============================================================
 # Real assets
-# ============================================================
 
 def gold_inflation_plus(ctx, conf=0.3):
     r = ctx["assumptions"]["gold_real_return"]
@@ -367,9 +357,7 @@ def gold_real_price_reversion(ctx, conf=0.3):
                      f"10-year returns (regression on completed windows; only ~3 independent periods).")
 
 
-# ============================================================
 # Method registry: config files refer to methods by these names
-# ============================================================
 
 def run_method(name, ctx, asset, **params):
     registry = {

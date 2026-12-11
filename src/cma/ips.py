@@ -1,4 +1,4 @@
-"""Load and check the IPS (src/config/ips.yaml) and market inputs."""
+# Load and check the IPS (src/config/ips.yaml) and market inputs.
 
 from pathlib import Path
 
@@ -15,11 +15,11 @@ def load_ips(path=CONFIG_DIR / "ips.yaml"):
 
 def load_market_inputs(path=CONFIG_DIR / "market_inputs.yaml",
                        fetched_path=CONFIG_DIR / "market_inputs_fetched.yaml"):
-    """Manual inputs (market_inputs.yaml) merged with fetched ones
-    (market_inputs_fetched.yaml, written by fetch_market_inputs.ipynb).
-    A manual value that is not null always wins; otherwise the fetched value is
-    used. Each section gets as_of/source describing where its numbers came
-    from, and `_provenance` records manual vs fetched for every field."""
+    # Manual inputs (market_inputs.yaml) merged with fetched ones
+    # (market_inputs_fetched.yaml, written by fetch_market_inputs.ipynb).
+    # A manual value that is not null always wins; otherwise the fetched value is
+    # used. Each section gets as_of/source describing where its numbers came
+    # from, and `_provenance` records manual vs fetched for every field.
     manual = yaml.safe_load(Path(path).read_text())
     fetched = yaml.safe_load(Path(fetched_path).read_text()) if Path(fetched_path).exists() else {}
     provenance = {}
@@ -51,7 +51,7 @@ def asset_max(ips, asset):
 
 
 def check_ips(ips):
-    """Fail fast on an IPS that cannot be satisfied."""
+    # Fail fast on an IPS that cannot be satisfied.
     bench = ips["benchmark"]
     total = sum(bench.values())
     if abs(total - 1) > 1e-9:

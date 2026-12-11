@@ -1,22 +1,20 @@
-"""
-Historical-analysis module — Step 0 of the CMA layer.
-
-Pure computation (no LLM). Every CMA agent reads its outputs:
-  - per-asset statistics: return, volatility, Sharpe, drawdown, tails,
-    trailing returns, and behaviour in recessions / high inflation
-  - baseline covariance and correlation matrices for portfolio construction
-
-Inputs (written by src/data/download_final.ipynb):
-  data/processed/master_monthly_returns_12_assets_extended.csv
-      common window, all 13 assets present every month -> covariance
-  data/processed/monthly_returns_full_history_extended.csv
-      each asset's full history -> per-asset statistics
-  data/processed/macro_monthly_extended.csv
-      NBER recession flag and CPI inflation -> regime statistics
-
-All returns are converted from percent to decimals on load.
-All annualized numbers are decimals (0.05 = 5%).
-"""
+# Historical-analysis module - Step 0 of the CMA layer.
+#
+# Pure computation (no LLM). Every CMA agent reads its outputs:
+# - per-asset statistics: return, volatility, Sharpe, drawdown, tails,
+#     trailing returns, and behaviour in recessions / high inflation
+# - baseline covariance and correlation matrices for portfolio construction
+#
+# Inputs (written by src/data/download_final.ipynb):
+#   data/processed/master_monthly_returns_12_assets_extended.csv
+#       common window, all 13 assets present every month -> covariance
+#   data/processed/monthly_returns_full_history_extended.csv
+#       each asset's full history -> per-asset statistics
+#   data/processed/macro_monthly_extended.csv
+#       NBER recession flag and CPI inflation -> regime statistics
+#
+# All returns are converted from percent to decimals on load.
+# All annualized numbers are decimals (0.05 = 5%).
 
 from pathlib import Path
 
@@ -80,9 +78,7 @@ HIGH_INFLATION_CPI_YOY = 3.0      # CPI year-over-year, percent
 MIN_REGIME_MONTHS = 24            # below this, regime numbers are flagged as unreliable
 
 
-# ============================================================
 # Loading
-# ============================================================
 
 def _load_pct_returns(path):
     df = pd.read_csv(path, parse_dates=["Month"]).set_index("Month").sort_index()
@@ -90,14 +86,14 @@ def _load_pct_returns(path):
 
 
 def load_master():
-    """Common-window monthly returns (decimals), no missing values."""
+    # Common-window monthly returns (decimals), no missing values.
     return _load_pct_returns(MASTER_FILE)
 
 
 def load_full_history(purpose="risk"):
-    """Each asset's full monthly history (decimals), NaN before an asset exists.
-    purpose="risk"   applies RISK_HISTORY_START   (clean month-end data only)
-    purpose="return" applies RETURN_HISTORY_START (longer, for long-run means)"""
+    # Each asset's full monthly history (decimals), NaN before an asset exists.
+    # purpose="risk"   applies RISK_HISTORY_START   (clean month-end data only)
+    # purpose="return" applies RETURN_HISTORY_START (longer, for long-run means)
     df = _load_pct_returns(FULL_HISTORY_FILE)
     starts = RISK_HISTORY_START if purpose == "risk" else RETURN_HISTORY_START
     for asset, (start, _reason) in starts.items():
@@ -107,7 +103,7 @@ def load_full_history(purpose="risk"):
 
 
 def load_regimes():
-    """Monthly regime flags: RECESSION (NBER) and HIGH_INFLATION (CPI YoY >= 3%)."""
+    # Monthly regime flags: RECESSION (NBER) and HIGH_INFLATION (CPI YoY >= 3%).
     macro = pd.read_csv(MACRO_FILE, parse_dates=["Month"]).set_index("Month")
     # 1.0 = in regime, 0.0 = not, NaN = no data for that month.
     regimes = pd.DataFrame(index=macro.index)
@@ -118,12 +114,10 @@ def load_regimes():
     return regimes
 
 
-# ============================================================
 # Per-asset statistics
-# ============================================================
 
 def annualized_return(r):
-    """Geometric (compound) annual return."""
+    # Geometric (compound) annual return.
     r = r.dropna()
     return (1 + r).prod() ** (PERIODS_PER_YEAR / len(r)) - 1
 
@@ -133,16 +127,16 @@ def annualized_vol(r):
 
 
 def unsmoothed_vol(r):
-    """Volatility corrected for stale / smoothed pricing.
-
-    When prices are stale (thinly traded stocks in the 1920s-40s, small caps,
-    emerging markets) part of each month's move shows up a month late, which
-    creates positive lag-1 autocorrelation (rho) and makes monthly volatility
-    look too low. Under an AR(1) model the true volatility is
-        observed_vol x sqrt((1 + rho) / (1 - rho)).
-    Applied only when rho > SMOOTHING_THRESHOLD and the Ljung-Box test (6 lags)
-    is significant; otherwise returns the plain volatility.
-    Returns (adjusted volatility, rho, applied?)."""
+    # Volatility corrected for stale / smoothed pricing.
+    #
+    # When prices are stale (thinly traded stocks in the 1920s-40s, small caps,
+    # emerging markets) part of each month's move shows up a month late, which
+    # creates positive lag-1 autocorrelation (rho) and makes monthly volatility
+    # look too low. Under an AR(1) model the true volatility is
+    #     observed_vol x sqrt((1 + rho) / (1 - rho)).
+    # Applied only when rho > SMOOTHING_THRESHOLD and the Ljung-Box test (6 lags)
+    # is significant; otherwise returns the plain volatility.
+    # Returns (adjusted volatility, rho, applied?).
     from statsmodels.stats.diagnostic import acorr_ljungbox
     r = r.dropna()
     vol = annualized_vol(r)
@@ -159,7 +153,7 @@ def drawdown_series(r):
 
 
 def max_drawdown(r):
-    """Worst peak-to-trough loss, with peak, trough and recovery months."""
+    # Worst peak-to-trough loss, with peak, trough and recovery months.
     dd = drawdown_series(r)
     trough = dd.idxmin()
     wealth = (1 + r.dropna()).cumprod()
@@ -174,7 +168,7 @@ def max_drawdown(r):
 
 
 def trailing_returns(r, years=(1, 3, 5, 10)):
-    """Annualized return over the last N years (None if not enough data)."""
+    # Annualized return over the last N years (None if not enough data).
     r = r.dropna()
     out = {}
     for y in years:
@@ -184,8 +178,8 @@ def trailing_returns(r, years=(1, 3, 5, 10)):
 
 
 def asset_stats(r, rf):
-    """Summary statistics for one asset's monthly returns `r` (decimals);
-    `rf` is the cash / risk-free monthly return on the same dates."""
+    # Summary statistics for one asset's monthly returns `r` (decimals);
+    # `rf` is the cash / risk-free monthly return on the same dates.
     r = r.dropna()
     rf = rf.reindex(r.index)
     excess = (r - rf).dropna()
@@ -228,9 +222,9 @@ def asset_stats(r, rf):
 
 
 def stats_table(returns, rf=None, long_run_returns=None):
-    """One row of asset_stats per column of `returns`.
-    If `long_run_returns` is given (load_full_history("return")), adds the
-    long-run compound return and its start date from that longer history."""
+    # One row of asset_stats per column of `returns`.
+    # If `long_run_returns` is given (load_full_history("return")), adds the
+    # long-run compound return and its start date from that longer history.
     rf = returns[CASH] if rf is None else rf
     rows = {asset: asset_stats(returns[asset], rf) for asset in returns.columns}
     table = pd.DataFrame(rows).T.rename_axis("asset")
@@ -243,8 +237,8 @@ def stats_table(returns, rf=None, long_run_returns=None):
 
 
 def regime_stats(returns, regimes):
-    """Annualized mean return and volatility of each asset inside vs outside
-    each regime. Flags regimes with fewer than MIN_REGIME_MONTHS months."""
+    # Annualized mean return and volatility of each asset inside vs outside
+    # each regime. Flags regimes with fewer than MIN_REGIME_MONTHS months.
     rows = []
     for regime in regimes.columns:
         flag = regimes[regime].reindex(returns.index)
@@ -267,17 +261,17 @@ def regime_stats(returns, regimes):
 
 
 def historical_premium_estimate(asset, cash_expected, full_return):
-    """Historical method (a weak anchor for expected returns): the asset's
-    long-run compound return ABOVE CASH, added to the cash rate expected over
-    the horizon. Using the premium (not the raw return) removes the effect of
-    unusually low or high past interest rates.
-
-    Confidence reflects how little history can pin down an average return
-    (data analysis F16: ±6% over 19 years) and the fact that long equity
-    records include one-off valuation gains (US CAPE ~15 -> ~35 since 1926):
-    0.15 with 50+ years of data, 0.10 with 25+, 0.05 otherwise — about half
-    the confidence of a valuation method, so history anchors but never leads.
-    Same dict format as cma.fundamental."""
+    # Historical method (a weak anchor for expected returns): the asset's
+    # long-run compound return ABOVE CASH, added to the cash rate expected over
+    # the horizon. Using the premium (not the raw return) removes the effect of
+    # unusually low or high past interest rates.
+    #
+    # Confidence reflects how little history can pin down an average return
+    # (data analysis F16: +/-6% over 19 years) and the fact that long equity
+    # records include one-off valuation gains (US CAPE ~15 -> ~35 since 1926):
+    # 0.15 with 50+ years of data, 0.10 with 25+, 0.05 otherwise - about half
+    # the confidence of a valuation method, so history anchors but never leads.
+    # Same dict format as cma.fundamental.
     r = full_return[asset].dropna()
     rf = full_return[CASH].reindex(r.index).fillna(0)
     years = len(r) / PERIODS_PER_YEAR
@@ -302,9 +296,7 @@ def historical_premium_estimate(asset, cash_expected, full_return):
     }
 
 
-# ============================================================
 # Covariance and correlation
-# ============================================================
 
 def cov_to_corr(cov):
     sd = np.sqrt(np.diag(cov))
@@ -312,20 +304,20 @@ def cov_to_corr(cov):
 
 
 def sample_covariance(returns):
-    """Annualized sample covariance."""
+    # Annualized sample covariance.
     return returns.cov() * PERIODS_PER_YEAR
 
 
 def shrunk_covariance(returns):
-    """Ledoit-Wolf shrinkage applied to the CORRELATION matrix, then rescaled
-    by each asset's own sample volatility.
-
-    Shrinking the covariance directly toward a scaled identity would pull
-    cash (vol ~0.5%) and equities (vol ~20%) toward the same variance. Working
-    on standardized returns shrinks only the correlations (toward zero), which
-    makes the matrix more stable while keeping every asset's volatility.
-
-    Returns (annualized covariance DataFrame, shrinkage intensity 0..1)."""
+    # Ledoit-Wolf shrinkage applied to the CORRELATION matrix, then rescaled
+    # by each asset's own sample volatility.
+    #
+    # Shrinking the covariance directly toward a scaled identity would pull
+    # cash (vol ~0.5%) and equities (vol ~20%) toward the same variance. Working
+    # on standardized returns shrinks only the correlations (toward zero), which
+    # makes the matrix more stable while keeping every asset's volatility.
+    #
+    # Returns (annualized covariance DataFrame, shrinkage intensity 0..1).
     sd = returns.std()
     z = (returns - returns.mean()) / sd
     lw = LedoitWolf().fit(z.values)
@@ -335,9 +327,9 @@ def shrunk_covariance(returns):
 
 
 def ewma_covariance(returns, halflife_months=36):
-    """Exponentially weighted covariance: recent months count more.
-    A 36-month half-life means a month 3 years ago gets half the weight of
-    the latest month. Annualized."""
+    # Exponentially weighted covariance: recent months count more.
+    # A 36-month half-life means a month 3 years ago gets half the weight of
+    # the latest month. Annualized.
     x = returns.values
     n = len(x)
     lam = 0.5 ** (1 / halflife_months)
@@ -351,13 +343,13 @@ def ewma_covariance(returns, halflife_months=36):
 
 
 def conditional_correlation(returns, mask):
-    """Sample correlation using only the months where `mask` is True."""
+    # Sample correlation using only the months where `mask` is True.
     sub = returns.loc[mask.reindex(returns.index).fillna(False).astype(bool)]
     return sub.corr(), len(sub)
 
 
 def covariance_diagnostics(cov):
-    """Checks that a covariance matrix is usable by an optimizer."""
+    # Checks that a covariance matrix is usable by an optimizer.
     eig = np.linalg.eigvalsh(cov.values)
     return {
         "min_eigenvalue": float(eig.min()),

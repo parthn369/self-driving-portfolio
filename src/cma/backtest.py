@@ -1,40 +1,38 @@
-"""
-Backtest engine — replaces hand-set method confidences with measured ones.
-
-For each method, at every month t it builds the forecast the method WOULD HAVE
-made using only information available at t (point-in-time), and compares it
-with the return actually realized over the next HORIZON months. From the
-forecast errors it estimates, per method group:
-
-  bias, RMSE, MAE, correlation with outcomes
-  combination weights  w_i ∝ 1 / MSE_i   (Bates & Granger 1969: the classic
-                                          way to combine forecasts by accuracy)
-  the combined forecast's error distribution -> statistical intervals
-
-Groups and data:
-  us_equity   US Large Cap (Fama-French), valuation from Shiller (1871-2024)
-  us_styles   US Small / Value / Growth (Fama-French, 1926-2026)
-  treasury    10-year Treasury total return (Shiller, 1871-2024), GS10 yield
-  cash        1-month T-bill (Fama-French RF, 1926-2026)
-  gold        gold 1972-2026 (World Bank to 2004, GLD after)
-  credit      investment-grade proxy from Moody's Baa yields (1919-2026): monthly return
-              = yield income - duration x yield change - expected loss. Includes the
-              1930s, 1970s, 2008 and 2020 credit shocks (price moves from spreads).
-              Moody's averages hold surviving bonds, so realized DEFAULTS are not in
-              the proxy: fine for IG (small), HY is scaled up from it and validated
-              against Vanguard's high-yield fund (VWEHX, 1978-2026).
-
-Point-in-time inputs used where the live methods use market data that did not
-exist historically:
-  expected inflation  10-year breakeven (T10YIE) from Jan 2003, the same input the live
-                      system uses; trailing 5-year CPI inflation before that
-  expected cash       10Y yield minus a term premium estimated from history so far
-  normal CAPE         median CAPE of the data available at t (variants tested)
-  regressions         fitted only on 10-year windows already completed at t
-
-Overlapping 10-year windows are heavily autocorrelated: `effective_n` (months
-/ 120) is the honest count of independent observations.
-"""
+# Backtest engine - replaces hand-set method confidences with measured ones.
+#
+# For each method, at every month t it builds the forecast the method WOULD HAVE
+# made using only information available at t (point-in-time), and compares it
+# with the return actually realized over the next HORIZON months. From the
+# forecast errors it estimates, per method group:
+#
+#   bias, RMSE, MAE, correlation with outcomes
+#   combination weights  w_i proportional to 1 / MSE_i   (Bates & Granger 1969: the classic
+#                                           way to combine forecasts by accuracy)
+#   the combined forecast's error distribution -> statistical intervals
+#
+# Groups and data:
+#   us_equity   US Large Cap (Fama-French), valuation from Shiller (1871-2024)
+#   us_styles   US Small / Value / Growth (Fama-French, 1926-2026)
+#   treasury    10-year Treasury total return (Shiller, 1871-2024), GS10 yield
+#   cash        1-month T-bill (Fama-French RF, 1926-2026)
+#   gold        gold 1972-2026 (World Bank to 2004, GLD after)
+#   credit      investment-grade proxy from Moody's Baa yields (1919-2026): monthly return
+#               = yield income - duration x yield change - expected loss. Includes the
+#               1930s, 1970s, 2008 and 2020 credit shocks (price moves from spreads).
+#               Moody's averages hold surviving bonds, so realized DEFAULTS are not in
+#               the proxy: fine for IG (small), HY is scaled up from it and validated
+#               against Vanguard's high-yield fund (VWEHX, 1978-2026).
+#
+# Point-in-time inputs used where the live methods use market data that did not
+# exist historically:
+#   expected inflation  10-year breakeven (T10YIE) from Jan 2003, the same input the live
+#                       system uses; trailing 5-year CPI inflation before that
+#   expected cash       10Y yield minus a term premium estimated from history so far
+#   normal CAPE         median CAPE of the data available at t (variants tested)
+#   regressions         fitted only on 10-year windows already completed at t
+#
+# Overlapping 10-year windows are heavily autocorrelated: `effective_n` (months
+# / 120) is the honest count of independent observations.
 
 from pathlib import Path
 
@@ -64,9 +62,7 @@ FORECAST_END = "1997-04-30"   # OUTCOME_CUTOFF minus the 10-year horizon
 RAW = h.DATA_DIR / "raw"
 
 
-# ============================================================
 # Data
-# ============================================================
 
 def month_end(idx):
     return pd.DatetimeIndex(pd.to_datetime(idx)).to_period("M").to_timestamp("M")
@@ -90,7 +86,7 @@ def load_shiller():
 
 
 def load_gold_level():
-    """Gold price level: World Bank monthly price to Nov 2004, then GLD returns."""
+    # Gold price level: World Bank monthly price to Nov 2004, then GLD returns.
     wb = pd.read_csv(RAW / "gold" / "gold_monthly_datahub_worldbank.csv")
     wb = pd.Series(pd.to_numeric(wb["Price"], errors="coerce").values,
                    index=month_end(wb["Date"])).dropna()
@@ -103,7 +99,7 @@ def load_gold_level():
 
 
 def forward_return(r, months=HORIZON):
-    """Annualized compound return over the NEXT `months` months (t+1 … t+months)."""
+    # Annualized compound return over the NEXT `months` months (t+1 ... t+months).
     log = np.log1p(r)
     fwd = log[::-1].rolling(months, min_periods=months).sum()[::-1].shift(-1)
     return np.expm1(fwd * 12 / months)
@@ -113,17 +109,15 @@ def trailing_annualized(r, months):
     return np.expm1(np.log1p(r).rolling(months, min_periods=months).sum() * 12 / months)
 
 
-# ============================================================
 # Point-in-time building blocks
-# ============================================================
 
 def expected_inflation(infl_m, index=None):
-    """Point-in-time 10-year expected inflation.
-
-    From Jan 2003 the 10-year breakeven (T10YIE, market-implied), which is what the
-    live system uses; before that the trailing 5-year CPI inflation, the only
-    measure available that far back. The trust weights are fitted on forecasts made
-    by 1997, so only the replay period changes."""
+    # Point-in-time 10-year expected inflation.
+    #
+    # From Jan 2003 the 10-year breakeven (T10YIE, market-implied), which is what the
+    # live system uses; before that the trailing 5-year CPI inflation, the only
+    # measure available that far back. The trust weights are fitted on forecasts made
+    # by 1997, so only the replay period changes.
     trail = trailing_annualized(infl_m, 60)
     macro = pd.read_csv(h.PROCESSED / "macro_monthly_extended.csv", parse_dates=["Month"])
     be = pd.Series(macro["BREAKEVEN_10Y"].values / 100, index=month_end(macro["Month"])).dropna()
@@ -134,15 +128,15 @@ def expected_inflation(infl_m, index=None):
 
 
 def load_commercial_paper():
-    """NBER macrohistory m13002: New York commercial paper rate, % a year, 1857-1971."""
+    # NBER macrohistory m13002: New York commercial paper rate, % a year, 1857-1971.
     cp = pd.read_csv(RAW / CP_FILE, sep=r"\s+", header=None, names=["y", "m", "rate"])
     idx = pd.to_datetime(dict(year=cp["y"], month=cp["m"], day=1)) + pd.offsets.MonthEnd(0)
     return pd.Series(cp["rate"].values / 100, index=idx)
 
 
 def extend_history(full, s):
-    """Fama-French US Large Cap and T-bills, extended back before Jul 1926 with
-    Shiller's S&P total return and the spread-adjusted commercial paper rate."""
+    # Fama-French US Large Cap and T-bills, extended back before Jul 1926 with
+    # Shiller's S&P total return and the spread-adjusted commercial paper rate.
     full = full.copy()
     large, cash = "US_LARGE_CAP_RETURN_PCT", h.CASH
     sp_tr = ((s["P"] + s["D"] / 12) / s["P"].shift(1) - 1).dropna()
@@ -200,7 +194,7 @@ def build_inputs():
 
 
 def historical_premium_pit(r, rf, cash_exp, min_months=240):
-    """Expanding compound return above cash up to t, added to expected cash at t."""
+    # Expanding compound return above cash up to t, added to expected cash at t.
     rel = np.log1p(r) - np.log1p(rf.reindex(r.index))
     n = rel.expanding(min_periods=min_months).count()
     prem = np.expm1(rel.expanding(min_periods=min_months).sum() * 12 / n)
@@ -208,8 +202,8 @@ def historical_premium_pit(r, rf, cash_exp, min_months=240):
 
 
 def expanding_regression_forecast(y_fwd, x_now, min_obs=120, fit_end=FORECAST_END):
-    """At each t, fit y_fwd(s) = a + b x(s) on s with s + HORIZON <= t (completed
-    windows only), and never on s after fit_end; then forecast a + b x(t)."""
+    # At each t, fit y_fwd(s) = a + b x(s) on s with s + HORIZON <= t (completed
+    # windows only), and never on s after fit_end; then forecast a + b x(t).
     out = pd.Series(np.nan, index=x_now.index)
     df = pd.DataFrame({"y": y_fwd, "x": x_now}).dropna()
     if fit_end is not None:
@@ -224,9 +218,7 @@ def expanding_regression_forecast(y_fwd, x_now, min_obs=120, fit_end=FORECAST_EN
     return out
 
 
-# ============================================================
 # Method forecasts per group
-# ============================================================
 
 def equity_forecasts(x, full, rf, reversion=0.5):
     large = full["US_LARGE_CAP_RETURN_PCT"].dropna()
@@ -250,7 +242,7 @@ def equity_forecasts(x, full, rf, reversion=0.5):
 
 
 def style_forecasts(x, full, rf, large_fundamental, shrink=0.5, beta_months=60):
-    """US Small / Value / Growth: relative-to-large, equilibrium (beta), historical."""
+    # US Small / Value / Growth: relative-to-large, equilibrium (beta), historical.
     large = full["US_LARGE_CAP_RETURN_PCT"].dropna()
     out = {}
     for style in ["US_SMALL_CAP_RETURN_PCT", "US_VALUE_RETURN_PCT", "US_GROWTH_RETURN_PCT"]:
@@ -284,8 +276,8 @@ def load_baa():
 
 
 def ig_proxy_returns(credit_loss=0.002, duration=IG_DURATION):
-    """Approximate monthly total return of an investment-grade bond index from
-    the Baa yield: income + price change from yield moves - expected losses."""
+    # Approximate monthly total return of an investment-grade bond index from
+    # the Baa yield: income + price change from yield moves - expected losses.
     y = load_baa()
     return (y.shift(1) / 12 - duration * y.diff() - credit_loss / 12).dropna()
 
@@ -332,13 +324,11 @@ def gold_forecasts(gold_real_return=0.005):
     return f, forward_return(r).reindex(level.index), meta
 
 
-# ============================================================
 # Scoring and combination
-# ============================================================
 
 def score(forecasts, realized, start=START, methods=None, end=FORECAST_END):
-    """Error statistics on the months where every method and the outcome exist,
-    for forecasts made from `start` up to `end` (see FORECAST_END)."""
+    # Error statistics on the months where every method and the outcome exist,
+    # for forecasts made from `start` up to `end` (see FORECAST_END).
     methods = methods or list(forecasts.columns)
     df = forecasts[methods].join(realized.rename("realized")).loc[start:end].dropna()
     rows = []

@@ -1,37 +1,35 @@
-"""
-Tactical layer: 1-year expected-return signals from "history in similar conditions".
-
-The 10-year outlook (CMA) stays the anchor. This module asks a different
-question: for the NEXT YEAR, does the state of the economy today say anything
-about which assets do better than usual? Two signals, both strictly
-point-in-time (at month t they use only data an investor had by month t):
-
-  1. Regime Sharpe ratio  (Chava, Hsu & Zeng 2020, "Does History Repeat Itself?")
-     Regime = sign of the output gap: the residual of log industrial production
-     on a linear + quadratic time trend, re-fitted every month on data up to
-     the previous month (one month publication lag, as in the paper). Each
-     asset's Sharpe ratio is then measured over all past months that were in
-     the SAME regime as now. The paper ranks 40 equity industries on it; here
-     it is applied to our 13 asset classes.
-
-  2. Similar months  (after Chen, Hoberg & Zhang 2025, "Haven't We Seen This Before?")
-     The state of the economy is a short vector of macro readings (growth,
-     inflation, labour market, policy rate, yield curve, credit spread, output
-     gap), each standardised with an expanding window. The K past months
-     closest to today's state are found, and each asset's average excess
-     return over the 12 months that followed them is the forecast. The paper
-     builds the state from 200 years of newspaper text; we use macro data.
-     `familiarity` says how close the analogs are (low = unfamiliar state).
-
-Each signal is turned into a TILT: the regime-specific number minus the same
-number measured on all history. A tilt of zero means "this regime says nothing
-special about this asset". Tilts are added to an anchor (the 10-year forecast
-or the neutral prior) and capped, so the tactical layer can lean the portfolio
-but not take it over.
-
-`placebo=True` on either signal breaks the link to today's conditions (opposite
-regime / random past months) to check that any gain comes from the conditioning.
-"""
+# Tactical layer: 1-year expected-return signals from "history in similar conditions".
+#
+# The 10-year outlook (CMA) stays the anchor. This module asks a different
+# question: for the NEXT YEAR, does the state of the economy today say anything
+# about which assets do better than usual? Two signals, both strictly
+# point-in-time (at month t they use only data an investor had by month t):
+#
+#   1. Regime Sharpe ratio  (Chava, Hsu & Zeng 2020, "Does History Repeat Itself?")
+#      Regime = sign of the output gap: the residual of log industrial production
+#      on a linear + quadratic time trend, re-fitted every month on data up to
+#      the previous month (one month publication lag, as in the paper). Each
+#      asset's Sharpe ratio is then measured over all past months that were in
+#      the SAME regime as now. The paper ranks 40 equity industries on it; here
+#      it is applied to our 13 asset classes.
+#
+#   2. Similar months  (after Chen, Hoberg & Zhang 2025, "Haven't We Seen This Before?")
+#      The state of the economy is a short vector of macro readings (growth,
+#      inflation, labour market, policy rate, yield curve, credit spread, output
+#      gap), each standardised with an expanding window. The K past months
+#      closest to today's state are found, and each asset's average excess
+#      return over the 12 months that followed them is the forecast. The paper
+#      builds the state from 200 years of newspaper text; we use macro data.
+#      `familiarity` says how close the analogs are (low = unfamiliar state).
+#
+# Each signal is turned into a TILT: the regime-specific number minus the same
+# number measured on all history. A tilt of zero means "this regime says nothing
+# special about this asset". Tilts are added to an anchor (the 10-year forecast
+# or the neutral prior) and capped, so the tactical layer can lean the portfolio
+# but not take it over.
+#
+# `placebo=True` on either signal breaks the link to today's conditions (opposite
+# regime / random past months) to check that any gain comes from the conditioning.
 
 import numpy as np
 import pandas as pd
@@ -57,15 +55,14 @@ def load_macro():
 
 
 def excess_returns(purpose="risk"):
-    """Monthly excess returns over cash, each asset's full clean history."""
+    # Monthly excess returns over cash, each asset's full clean history.
     r = h.load_full_history(purpose)
     return r.drop(columns=CASH).sub(r[CASH], axis=0)
 
 
-# ------------------------------------------------------------------ 1. output-gap regime
-
+# 1. output-gap regime
 def _gap_residuals(log_ip):
-    """Standardised residuals of log IP on a linear + quadratic trend (whole series given)."""
+    # Standardised residuals of log IP on a linear + quadratic trend (whole series given).
     t = np.arange(len(log_ip), dtype=float)
     X = np.column_stack([np.ones_like(t), t, t ** 2])
     beta, *_ = np.linalg.lstsq(X, log_ip.values, rcond=None)
@@ -74,9 +71,9 @@ def _gap_residuals(log_ip):
 
 
 def output_gap_vintages(macro=None, lag=1):
-    """{month t: Series of output gaps for every month up to t-lag}, re-fitted at each t.
-    The regime known at t is the sign of the last value; the regimes of earlier
-    months are re-read from the same fit, as in the paper."""
+    # {month t: Series of output gaps for every month up to t-lag}, re-fitted at each t.
+    # The regime known at t is the sign of the last value; the regimes of earlier
+    # months are re-read from the same fit, as in the paper.
     macro = load_macro() if macro is None else macro
     log_ip = np.log(macro["INDUSTRIAL_PROD"].dropna())
     out = {}
@@ -88,39 +85,38 @@ def output_gap_vintages(macro=None, lag=1):
 
 
 def regime_now(vintages):
-    """Series: the output gap known at each month (real time), sign = regime."""
+    # Series: the output gap known at each month (real time), sign = regime.
     return pd.Series({t: g.iloc[-1] for t, g in vintages.items()}).sort_index()
 
 
-# ------------------------------------------------------------------ 2. regime Sharpe ratio
-
+# 2. regime Sharpe ratio
 def _sharpe(x):
     x = x.dropna()
     return x.mean() / x.std() * np.sqrt(12) if len(x) >= MIN_REGIME_MONTHS and x.std() > 0 else np.nan
 
 
 def cfnai_gap(macro=None, window=3):
-    """Alternative regime measure (the paper's robustness check): the 3-month average of
-    the Chicago Fed National Activity Index. Above zero = growth above trend. Unlike the
-    quadratic-trend output gap it cannot stay on one side for decades. Indexed by the
-    month the data describes; regime_sharpe applies the one-month publication lag."""
+    # Alternative regime measure (the paper's robustness check): the 3-month average of
+    # the Chicago Fed National Activity Index. Above zero = growth above trend. Unlike the
+    # quadratic-trend output gap it cannot stay on one side for decades. Indexed by the
+    # month the data describes; regime_sharpe applies the one-month publication lag.
     macro = load_macro() if macro is None else macro
     return macro["CFNAI"].rolling(window).mean().dropna()
 
 
 def series_vintages(gap_series, lag=1):
-    """{month t: the gap series as known at t (data up to t-lag)} for a series that is
-    not re-fitted, so it fits the same code path as output_gap_vintages."""
+    # {month t: the gap series as known at t (data up to t-lag)} for a series that is
+    # not re-fitted, so it fits the same code path as output_gap_vintages.
     months = pd.date_range(gap_series.index[0] + pd.offsets.MonthEnd(lag),
                            gap_series.index[-1] + pd.offsets.MonthEnd(lag), freq="ME")
     return {t: gap_series.loc[:t - pd.offsets.MonthEnd(lag)] for t in months}
 
 
 def regime_sharpe(dates, excess=None, vintages=None, placebo=False):
-    """For each date: every asset's Sharpe ratio over past months in the same regime
-    (`regime`), over all past months (`all`), and the difference (`tilt`).
-    vintages: output_gap_vintages() (default) or series_vintages(cfnai_gap()).
-    Returns DataFrame indexed by (date, asset)."""
+    # For each date: every asset's Sharpe ratio over past months in the same regime
+    # (`regime`), over all past months (`all`), and the difference (`tilt`).
+    # vintages: output_gap_vintages() (default) or series_vintages(cfnai_gap()).
+    # Returns DataFrame indexed by (date, asset).
     excess = excess_returns() if excess is None else excess
     vintages = output_gap_vintages() if vintages is None else vintages
     rows = []
@@ -145,11 +141,10 @@ def regime_sharpe(dates, excess=None, vintages=None, placebo=False):
     return df
 
 
-# ------------------------------------------------------------------ 3. similar months
-
+# 3. similar months
 def state_vector(macro=None, vintages=None, lag=1):
-    """Macro state known at each month: the STATE_VARS, lagged for publication and
-    standardised with an expanding window (no future data in the scaling)."""
+    # Macro state known at each month: the STATE_VARS, lagged for publication and
+    # standardised with an expanding window (no future data in the scaling).
     macro = load_macro() if macro is None else macro
     vintages = output_gap_vintages(macro) if vintages is None else vintages
     s = pd.DataFrame(index=macro.index)
@@ -169,10 +164,10 @@ LONG_STATE_VARS = ["IP_YOY", "CPI_YOY", "REAL_SHORT_RATE", "TERM_SPREAD", "BAA_A
 
 
 def load_long_macro():
-    """Monthly macro data back to 1919, from files already in the project:
-    industrial production and Moody's Aaa/Baa yields (FRED, from 1919), CPI and the
-    10-year yield (Shiller, from 1871; FRED after Shiller's file ends), and the short
-    rate (T-bills from 1926, NBER commercial paper minus its usual spread before)."""
+    # Monthly macro data back to 1919, from files already in the project:
+    # industrial production and Moody's Aaa/Baa yields (FRED, from 1919), CPI and the
+    # 10-year yield (Shiller, from 1871; FRED after Shiller's file ends), and the short
+    # rate (T-bills from 1926, NBER commercial paper minus its usual spread before).
     from cma import backtest as bt
     raw = h.PROCESSED.parent / "raw" / "fred_macro"
 
@@ -197,11 +192,11 @@ def load_long_macro():
 
 
 def long_state_vector(macro=None, vintages=None, lag=1, standardise="expanding", window=36):
-    """Macro state from 1930 on (LONG_STATE_VARS), known at each month.
-    standardise="expanding": each reading against all its history so far (how unusual
-        is today against everything seen).
-    standardise="trailing": against its last `window` months, as the paper does (how
-        unusual is today against the recent past)."""
+    # Macro state from 1930 on (LONG_STATE_VARS), known at each month.
+    # standardise="expanding": each reading against all its history so far (how unusual
+    #     is today against everything seen).
+    # standardise="trailing": against its last `window` months, as the paper does (how
+    #     unusual is today against the recent past).
     macro = load_long_macro() if macro is None else macro
     vintages = output_gap_vintages(macro) if vintages is None else vintages
     s = pd.DataFrame(index=macro.index)
@@ -231,10 +226,10 @@ LONG_RETURN_SOURCES = {
 
 
 def long_returns():
-    """Monthly returns with every asset pushed back as far as files already on disk allow.
-    Only for averaging returns after selected months: the older pieces are proxies (see
-    LONG_RETURN_SOURCES) and are not clean enough for volatility or correlation.
-    International developed (1990) and emerging markets (1989) have no earlier monthly data."""
+    # Monthly returns with every asset pushed back as far as files already on disk allow.
+    # Only for averaging returns after selected months: the older pieces are proxies (see
+    # LONG_RETURN_SOURCES) and are not clean enough for volatility or correlation.
+    # International developed (1990) and emerging markets (1989) have no earlier monthly data.
     from . import backtest as bt
     s = bt.load_shiller()
     full = bt.extend_history(h.load_full_history("return"), s)
@@ -266,18 +261,18 @@ def long_returns():
 
 
 def long_excess_returns():
-    """Monthly excess returns over cash on the lengthened histories (see long_returns)."""
+    # Monthly excess returns over cash on the lengthened histories (see long_returns).
     r = long_returns()
     return r.drop(columns=CASH).sub(r[CASH], axis=0)
 
 
 def mix_forecasts(returns, sm, share=0.30, halflife=36, sharpe_prior=0.30):
-    """Month x asset expected returns for portfolio.walk_forward(forecasts=...), built
-    from history alone: cash + (1 - share) x the whole-history average excess return
-    + share x the average after the selected similar months. share=0 is the plain
-    historical average; share=1 uses only the selected months. An asset with no
-    selected-months reading uses its whole history; one with no history at all uses the
-    neutral prior (cash + sharpe_prior x volatility)."""
+    # Month x asset expected returns for portfolio.walk_forward(forecasts=...), built
+    # from history alone: cash + (1 - share) x the whole-history average excess return
+    # + share x the average after the selected similar months. share=0 is the plain
+    # historical average; share=1 uses only the selected months. An asset with no
+    # selected-months reading uses its whole history; one with no history at all uses the
+    # neutral prior (cash + sharpe_prior x volatility).
     assets = list(returns.columns)
     whole, analog = sm["all"].unstack("asset"), sm["analog"].unstack("asset")
     out = {}
@@ -299,17 +294,17 @@ TREND_K = 0.5   # trend tilt: weight x 1.5 after a positive 12-month excess retu
 
 
 def trend_signal(returns, t, months=12):
-    """+1 / -1 / 0 per asset: sign of its excess return over cash in the `months` up to t
-    (time-series momentum, Moskowitz, Ooi & Pedersen 2012). Cash gets 0."""
+    # +1 / -1 / 0 per asset: sign of its excess return over cash in the `months` up to t
+    # (time-series momentum, Moskowitz, Ooi & Pedersen 2012). Cash gets 0.
     x = returns.drop(columns=CASH).sub(returns[CASH], axis=0).loc[:t].iloc[-months:]
     s = np.sign(x.sum()).where(x.notna().all(), 0.0)
     return s.reindex(returns.columns).fillna(0.0)
 
 
 def trend_tilt(weights, signal, ips, cov, k=TREND_K):
-    """Scale each asset's weight by (1 + k x trend sign), then take the nearest portfolio
-    that meets every IPS hard rule (same solver as equal weight). Symmetric: it adds to
-    whatever has been rising and cuts whatever has been falling, US large cap or not."""
+    # Scale each asset's weight by (1 + k x trend sign), then take the nearest portfolio
+    # that meets every IPS hard rule (same solver as equal weight). Symmetric: it adds to
+    # whatever has been rising and cuts whatever has been falling, US large cap or not.
     from . import portfolio as P
     assets = list(weights.index)
     target = weights.values * (1 + k * signal.reindex(assets).fillna(0.0).values)
@@ -320,20 +315,20 @@ def trend_tilt(weights, signal, ips, cov, k=TREND_K):
 
 
 def forward_excess(excess, horizon=HORIZON):
-    """Annualised excess return over the `horizon` months AFTER each month."""
+    # Annualised excess return over the `horizon` months AFTER each month.
     fwd = excess.rolling(horizon, min_periods=horizon).sum().shift(-horizon)
     return fwd * 12 / horizon
 
 
 def similar_months(dates, excess=None, state=None, k=K_ANALOGS, placebo=False, seed=0,
                    metric="euclidean", horizon=HORIZON):
-    """For each date: the average next-12-month excess return after the k most similar
-    past months (`analog`), after all eligible past months (`all`), the difference
-    (`tilt`) and how similar the analogs are (`familiarity`, 1 = identical).
-    Analogs must be at least ANALOG_MIN_GAP months old, so their outcome is known.
-    metric: "euclidean" (closest readings) or "cosine" (same pattern of unusual readings,
-    whatever their size; the paper's measure). horizon: months of return that follow each
-    analog (12 here; the paper uses 1 and then smooths the forecast over 12 months)."""
+    # For each date: the average next-12-month excess return after the k most similar
+    # past months (`analog`), after all eligible past months (`all`), the difference
+    # (`tilt`) and how similar the analogs are (`familiarity`, 1 = identical).
+    # Analogs must be at least ANALOG_MIN_GAP months old, so their outcome is known.
+    # metric: "euclidean" (closest readings) or "cosine" (same pattern of unusual readings,
+    # whatever their size; the paper's measure). horizon: months of return that follow each
+    # analog (12 here; the paper uses 1 and then smooths the forecast over 12 months).
     excess = excess_returns() if excess is None else excess
     state = state_vector() if state is None else state
     fwd = forward_excess(excess, horizon)
@@ -365,13 +360,12 @@ def similar_months(dates, excess=None, state=None, k=K_ANALOGS, placebo=False, s
     return df, picks
 
 
-# ------------------------------------------------------------------ 4. does it predict?
-
+# 4. does it predict?
 def predictive_check(signal, excess=None, horizon=HORIZON, months=(12,), split="2007-04-30"):
-    """Each year-end, rank assets by the signal and by their NEXT-12-month risk-adjusted
-    excess return, and take the rank correlation (information coefficient). Also the
-    spread: top third minus bottom third. signal: Series indexed (date, asset).
-    Non-overlapping (one date per year), so the t-statistics are honest."""
+    # Each year-end, rank assets by the signal and by their NEXT-12-month risk-adjusted
+    # excess return, and take the rank correlation (information coefficient). Also the
+    # spread: top third minus bottom third. signal: Series indexed (date, asset).
+    # Non-overlapping (one date per year), so the t-statistics are honest.
     excess = excess_returns() if excess is None else excess
     fwd = forward_excess(excess, horizon)
     vol = excess.rolling(36, min_periods=24).std() * np.sqrt(12)
@@ -406,18 +400,17 @@ def predictive_check(signal, excess=None, horizon=HORIZON, months=(12,), split="
     return table, df
 
 
-# ------------------------------------------------------------------ 5. forecasts for the replay
-
+# 5. forecasts for the replay
 def replay_forecasts(returns, anchor=None, tilt=None, kind="sharpe", strength=1.0, cap=TILT_CAP,
                      halflife=36, sharpe_prior=0.30):
-    """Month x asset expected returns for portfolio.walk_forward(forecasts=...).
-
-    anchor: DataFrame of point-in-time 10-year forecasts (geometric), or None for the
-            neutral prior (cash + sharpe_prior x volatility).
-    tilt:   Series indexed (date, asset): a Sharpe-ratio tilt (kind="sharpe", multiplied
-            by the asset's current volatility) or a return tilt (kind="return").
-    The tilt is scaled by `strength`, capped at +/- cap, and added to the anchor.
-    Volatility and cash are computed exactly as walk_forward does, from `returns` so far."""
+    # Month x asset expected returns for portfolio.walk_forward(forecasts=...).
+    #
+    # anchor: DataFrame of point-in-time 10-year forecasts (geometric), or None for the
+    #         neutral prior (cash + sharpe_prior x volatility).
+    # tilt:   Series indexed (date, asset): a Sharpe-ratio tilt (kind="sharpe", multiplied
+    #         by the asset's current volatility) or a return tilt (kind="return").
+    # The tilt is scaled by `strength`, capped at +/- cap, and added to the anchor.
+    # Volatility and cash are computed exactly as walk_forward does, from `returns` so far.
     assets = list(returns.columns)
     out = {}
     for t in returns.index[35:]:
@@ -438,8 +431,8 @@ def replay_forecasts(returns, anchor=None, tilt=None, kind="sharpe", strength=1.
 
 
 def equal_weight_calibration(calib):
-    """The same calibration with every method weight set equal within its group: the
-    'forecast combination puzzle' benchmark for the replay."""
+    # The same calibration with every method weight set equal within its group: the
+    # 'forecast combination puzzle' benchmark for the replay.
     import copy
     c = copy.deepcopy(calib)
     for g in c["groups"].values():

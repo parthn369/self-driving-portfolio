@@ -1,36 +1,34 @@
-"""
-Point-in-time 10-year expected returns for all 13 assets, every month 2007-2026.
-
-Used by the forecast-driven walk-forward backtest (portfolio.walk_forward with
-mu_source="forecasts"): at each rebalance date the portfolios are built from
-the expected returns our forecasting methods would have produced THAT month,
-using only data available then.
-
-How each asset's forecast is made at month t
-  US Large            CAPE earnings yield, CAPE regression, inverse Gordon, historical
-                      average (cma/backtest.py, all point-in-time)
-  US Small/Value/Growth  relative to US Large, equilibrium beta, historical average
-  Treasuries          starting 10-year yield, historical average
-  Cash                current T-bill, yield-curve-implied cash
-  Investment grade    Baa yield minus expected credit loss, historical average
-  Gold                inflation + real return, real-price reversion, historical average
-  International, EM, REITs, High yield, Commodities
-                      (no point-in-time valuation history) equilibrium beta to US Large
-                      and their own historical average, equal weights
-Methods are combined with the trust weights from config/method_calibration.yaml.
-Those were fitted only on 10-year outcomes that finished by April 2007, so they
-are information an investor at any rebalance date (2010 onward) already had.
-
-Limitations (reported in `notes`):
-  * If the Shiller valuation and yield data end before the return data, later
-    months carry the last forecast forward (at most 24 months). With the
-    Nov 2026 Shiller file nothing is carried forward.
-  * Expected inflation (added to the US equity and gold forecasts) is the 10-year
-    breakeven from 2003, as in the live system; trailing 5-year CPI before that
-    (see backtest.expected_inflation).
-  * The AI judges are not replayed (hundreds of calls, and the models already know
-    how 2007-2026 turned out): this is the evidence-based blend they start from.
-"""
+# Point-in-time 10-year expected returns for all 13 assets, every month 2007-2026.
+#
+# Used by the forecast-driven walk-forward backtest (portfolio.walk_forward with
+# mu_source="forecasts"): at each rebalance date the portfolios are built from
+# the expected returns our forecasting methods would have produced THAT month,
+# using only data available then.
+#
+# How each asset's forecast is made at month t
+#   US Large            CAPE earnings yield, CAPE regression, inverse Gordon, historical
+#                       average (cma/backtest.py, all point-in-time)
+#   US Small/Value/Growth  relative to US Large, equilibrium beta, historical average
+#   Treasuries          starting 10-year yield, historical average
+#   Cash                current T-bill, yield-curve-implied cash
+#   Investment grade    Baa yield minus expected credit loss, historical average
+#   Gold                inflation + real return, real-price reversion, historical average
+#   International, EM, REITs, High yield, Commodities
+#                       (no point-in-time valuation history) equilibrium beta to US Large
+#                       and their own historical average, equal weights
+# Methods are combined with the trust weights from config/method_calibration.yaml.
+# Those were fitted only on 10-year outcomes that finished by April 2007, so they
+# are information an investor at any rebalance date (2010 onward) already had.
+#
+# Limitations (reported in `notes`):
+#   * If the Shiller valuation and yield data end before the return data, later
+#     months carry the last forecast forward (at most 24 months). With the
+#     Nov 2026 Shiller file nothing is carried forward.
+#   * Expected inflation (added to the US equity and gold forecasts) is the 10-year
+#     breakeven from 2003, as in the live system; trailing 5-year CPI before that
+#     (see backtest.expected_inflation).
+#   * The AI judges are not replayed (hundreds of calls, and the models already know
+#     how 2007-2026 turned out): this is the evidence-based blend they start from.
 
 import numpy as np
 import pandas as pd
@@ -50,7 +48,7 @@ CARRY_FORWARD_MONTHS = 24
 
 
 def _blend(f, weights):
-    """Weighted average across methods, renormalising over methods available at t."""
+    # Weighted average across methods, renormalising over methods available at t.
     cols = [c for c in weights if c in f.columns]
     w = pd.Series({c: weights[c] for c in cols})
     vals = f[cols]
@@ -71,7 +69,7 @@ def _equilibrium_beta(r, large, large_fc, cash_exp):
 
 
 def pit_expected_returns(calib=None, start="2007-01-31"):
-    """Returns (DataFrame [month x asset] of 10-year geometric expected returns, notes)."""
+    # Returns (DataFrame [month x asset] of 10-year geometric expected returns, notes).
     calib = calib or cal.load()
     x, s, full, rf = bt.build_inputs()
     cash_exp = x["cash_exp"]

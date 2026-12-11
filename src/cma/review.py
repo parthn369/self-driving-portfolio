@@ -1,42 +1,40 @@
-"""
-Review layer (Phase 3): risk report, CRO review, peer review and vote.
-
-  1. Risk report (Python). For every candidate portfolio: IPS hard rules and
-     soft targets, concentration (effective bets, largest holding), stress
-     tests on the real 2008, 2020 and 2022 months, tail loss (CVaR), tracking
-     error, and how the same construction method did in the 2010-26
-     walk-forward backtest. Deterministic red flags come from code.
-  2. CRO agent (one LLM call). Reads the risk report and gives each portfolio a
-     verdict (approve / approve with conditions / reject) with its concerns.
-     A rejection only stands if the portfolio breaks a hard rule or has at
-     least two red flags from code; otherwise it is recorded as "approve with
-     conditions" (the LLM judges, code keeps the authority).
-  3. Peer review (one LLM call per method). Each method's portfolio manager
-     reviews the OTHER portfolios (four, or five with the researcher's candidate) — anonymised and shuffled differently
-     for each reviewer, so it judges the portfolio and not the method's name
-     or its position in the list — scores each 1-10 and ranks them.
-  4. Vote (Python). Borda count over the rankings: best of four gets 3 points,
-     then 2, 1, 0 (with a sixth candidate: 4, 3, 2, 1, 0). Nobody votes on their own portfolio. Ties are broken by the
-     average review score. Portfolios the CRO rejected (and code upheld) are
-     not eligible to win.
-
-The CIO stage (Phase 4) takes the vote, the reviews and the CRO report and
-decides the final portfolio.
-
-Committee models (COMMITTEE = "mixed" or "single" in the notebooks):
-  single  every call uses the same model (provider default with its fallback chain),
-          as in the original runs.
-  mixed   the CRO, each peer reviewer and the CIO are assigned models from different
-          families (COMMITTEE_MODELS). Reason, written before any mixed run: the paper
-          warns that if every agent shares one base model "their errors may be
-          correlated in unanticipated ways" and suggests "multiple foundation models"
-          (Ang, Azimbayev & Kim 2026, section 5), and voting is more robust when agents
-          hold diverse priors (Chen et al. 2025, cited in the paper). A model that gives
-          no usable answer is replaced by the single-model setup for that call
-          (llm.structured_with_backup), and the models that actually answered are saved.
-  The 13 asset judges stay on one model on purpose: there consistency matters, since a
-  forecast gap between, say, US value and US large must not come from using two models.
-"""
+# Review layer (Phase 3): risk report, CRO review, peer review and vote.
+#
+#   1. Risk report (Python). For every candidate portfolio: IPS hard rules and
+#      soft targets, concentration (effective bets, largest holding), stress
+#      tests on the real 2008, 2020 and 2022 months, tail loss (CVaR), tracking
+#      error, and how the same construction method did in the 2010-26
+#      walk-forward backtest. Deterministic red flags come from code.
+#   2. CRO agent (one LLM call). Reads the risk report and gives each portfolio a
+#      verdict (approve / approve with conditions / reject) with its concerns.
+#      A rejection only stands if the portfolio breaks a hard rule or has at
+#      least two red flags from code; otherwise it is recorded as "approve with
+#      conditions" (the LLM judges, code keeps the authority).
+#   3. Peer review (one LLM call per method). Each method's portfolio manager
+#      reviews the OTHER portfolios (four, or five with the researcher's candidate) - anonymised and shuffled differently
+#      for each reviewer, so it judges the portfolio and not the method's name
+#      or its position in the list - scores each 1-10 and ranks them.
+#   4. Vote (Python). Borda count over the rankings: best of four gets 3 points,
+#      then 2, 1, 0 (with a sixth candidate: 4, 3, 2, 1, 0). Nobody votes on their own portfolio. Ties are broken by the
+#      average review score. Portfolios the CRO rejected (and code upheld) are
+#      not eligible to win.
+#
+# The CIO stage (Phase 4) takes the vote, the reviews and the CRO report and
+# decides the final portfolio.
+#
+# Committee models (COMMITTEE = "mixed" or "single" in the notebooks):
+#   single  every call uses the same model (provider default with its fallback chain),
+#           as in the original runs.
+#   mixed   the CRO, each peer reviewer and the CIO are assigned models from different
+#           families (COMMITTEE_MODELS). Reason, written before any mixed run: the paper
+#           warns that if every agent shares one base model "their errors may be
+#           correlated in unanticipated ways" and suggests "multiple foundation models"
+#           (Ang, Azimbayev & Kim 2026, section 5), and voting is more robust when agents
+#           hold diverse priors (Chen et al. 2025, cited in the paper). A model that gives
+#           no usable answer is replaced by the single-model setup for that call
+#           (llm.structured_with_backup), and the models that actually answered are saved.
+#   The 13 asset judges stay on one model on purpose: there consistency matters, since a
+#   forecast gap between, say, US value and US large must not come from using two models.
 
 import json
 import random
@@ -72,7 +70,7 @@ MODEL_FAMILY = {NVIDIA: "NVIDIA Nemotron", GOOGLE: "Google Gemma", BAIDU: "Baidu
 
 
 def committee_models(committee="single"):
-    """Model per role: {"cro": m, "peer": {method: m}, "cio": m}; None = original setup."""
+    # Model per role: {"cro": m, "peer": {method: m}, "cio": m}; None = original setup.
     if committee == "mixed":
         return {"cro": COMMITTEE_MODELS["cro"], "peer": dict(COMMITTEE_MODELS["peer"]),
                 "cio": COMMITTEE_MODELS["cio"]}
@@ -82,8 +80,8 @@ def committee_models(committee="single"):
 
 
 def drop_unavailable(models, provider="openrouter"):
-    """Probe every assigned model once; a model that fails is set to None (the
-    single-model backup) for its roles. Returns (models, probe results)."""
+    # Probe every assigned model once; a model that fails is set to None (the
+    # single-model backup) for its roles. Returns (models, probe results).
     assigned = [models["cro"], models["cio"], *models["peer"].values()]
     results = llm.probe([m for m in assigned if m], provider=provider)
     bad = {m for m, (ok, _) in results.items() if not ok}
@@ -93,7 +91,7 @@ def drop_unavailable(models, provider="openrouter"):
 
 
 def family(model):
-    """Model family label for the memo (the model id itself if unknown)."""
+    # Model family label for the memo (the model id itself if unknown).
     if model is None:
         return "n/a"
     for m, fam in MODEL_FAMILY.items():
@@ -118,19 +116,18 @@ FLAG_RULES = {               # deterministic red flags from code
 short = lambda a: a.replace("_RETURN_PCT", "").replace("_TOTAL", "")  # noqa: E731
 
 
-# ------------------------------------------------------------------ 1. risk report
-
+# 1. risk report
 def _period_return(path, start, end):
     return float((1 + path.loc[start:end]).prod() - 1)
 
 
 def risk_report(weights, mu, cov, rf, inflation, ips, history, backtest=None, stress=None,
                 backtest_forecasts=None):
-    """weights: DataFrame [asset x method] (from portfolio.build_all).
-    stress: out-of-sample crash tests (portfolio.out_of_sample_stress), used for the
-    drawdown target; backtest / backtest_forecasts: walk-forward results by method
-    with the neutral assumption and with our point-in-time forecasts.
-    Returns {method: report dict}."""
+    # weights: DataFrame [asset x method] (from portfolio.build_all).
+    # stress: out-of-sample crash tests (portfolio.out_of_sample_stress), used for the
+    # drawdown target; backtest / backtest_forecasts: walk-forward results by method
+    # with the neutral assumption and with our point-in-time forecasts.
+    # Returns {method: report dict}.
     assets = list(mu.index)
     out = {}
     for m in [c for c in weights.columns if c != "benchmark"] + ["benchmark"]:
@@ -182,8 +179,7 @@ def risk_report(weights, mu, cov, rf, inflation, ips, history, backtest=None, st
     return out
 
 
-# ------------------------------------------------------------------ 2. CRO
-
+# 2. CRO
 CRO_PROMPT = """You are the Chief Risk Officer of a long-only multi-asset fund with a \
 10-year horizon. You receive a risk report on the candidate portfolios and the 60/40 \
 benchmark: weights, expected return and risk from our capital market assumptions, tail \
@@ -252,8 +248,7 @@ def cro_review(report, macro_view, provider, model=None):
     return verdicts, data.get("overall"), note
 
 
-# ------------------------------------------------------------------ 3. peer review
-
+# 3. peer review
 PEER_PROMPT = """You are the portfolio manager behind one portfolio-construction method \
 at a long-only multi-asset fund (10-year horizon). Your investment philosophy: {philosophy}.
 
@@ -293,7 +288,7 @@ def _peer_schema(labels):
 
 
 def peer_review(reviewer, report, verdicts, provider, model=None, seed=0):
-    """One reviewer reviews the other methods' portfolios, anonymised and shuffled."""
+    # One reviewer reviews the other methods' portfolios, anonymised and shuffled.
     others = [m for m in report if m not in ("benchmark", reviewer)]
     rng = random.Random(f"{seed}-{reviewer}")
     rng.shuffle(others)
@@ -321,10 +316,9 @@ def peer_review(reviewer, report, verdicts, provider, model=None, seed=0):
     return {"reviews": reviews, "ranking": ranking, "labels": key}, note
 
 
-# ------------------------------------------------------------------ 4. vote
-
+# 4. vote
 def borda(ballots, verdicts):
-    """ballots: {reviewer: ranking list}. Returns a DataFrame sorted by result."""
+    # ballots: {reviewer: ranking list}. Returns a DataFrame sorted by result.
     methods = list(verdicts)
     pts = {m: 0 for m in methods}
     firsts = {m: 0 for m in methods}
@@ -340,8 +334,8 @@ def borda(ballots, verdicts):
 def run_review(weights, mu, cov, rf, inflation, ips, history, macro_view, backtest=None,
                provider="openrouter", model=None, seed=0, stress=None, backtest_forecasts=None,
                models=None):
-    """models: committee_models(...) output for a mixed-model committee; None = every
-    call uses `model` (the original single-model setup)."""
+    # models: committee_models(...) output for a mixed-model committee; None = every
+    # call uses `model` (the original single-model setup).
     report = risk_report(weights, mu, cov, rf, inflation, ips, history, backtest, stress, backtest_forecasts)
     models = models or {"cro": model, "peer": {}, "cio": model}
     print("  CRO review ...", flush=True)

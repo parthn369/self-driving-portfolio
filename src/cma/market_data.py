@@ -1,23 +1,21 @@
-"""
-Fetch the current market inputs the fundamental methods need, from public pages:
-
-  US Large Cap        CAPE, dividend yield      multpl.com (Shiller method, daily)
-  Intl developed      CAPE, CAPE normal         Siblis Research "Global ex-U.S." (monthly)
-                      dividend yield            iShares MSCI EAFE ETF (EFA): 12m yield + fee
-  Emerging markets    CAPE, CAPE normal         Siblis Research "Emerging markets" (monthly)
-                      dividend yield            iShares MSCI Emerging Markets ETF (EEM): 12m yield + fee
-  REITs               dividend yield            Nareit REIT Industry Financial Snapshot
-  Rates               10Y term premium          Federal Reserve Kim-Wright model (FRED THREEFYTP10;
-                                                needs FRED_API_KEY)
-  Growth              real GDP growth 2027-31   IMF World Economic Outlook (DataMapper API):
-                                                EAFE countries GDP-weighted; emerging & developing group
-
-Every value comes back with its source URL, the "as of" date the page states, and
-a status: OK, FAILED (with the reason) or OUT_OF_RANGE (parsed but implausible).
-Web pages change layout without notice; a parser that breaks reports FAILED rather
-than guessing. `refresh()` writes config/market_inputs_fetched.yaml and keeps the
-previous good value, marked stale, for anything that could not be fetched.
-"""
+# Fetch the current market inputs the fundamental methods need, from public pages:
+#
+#   US Large Cap        CAPE, dividend yield      multpl.com (Shiller method, daily)
+#   Intl developed      CAPE, CAPE normal         Siblis Research "Global ex-U.S." (monthly)
+#                       dividend yield            iShares MSCI EAFE ETF (EFA): 12m yield + fee
+#   Emerging markets    CAPE, CAPE normal         Siblis Research "Emerging markets" (monthly)
+#                       dividend yield            iShares MSCI Emerging Markets ETF (EEM): 12m yield + fee
+#   REITs               dividend yield            Nareit REIT Industry Financial Snapshot
+#   Rates               10Y term premium          Federal Reserve Kim-Wright model (FRED THREEFYTP10;
+#                                                 needs FRED_API_KEY)
+#   Growth              real GDP growth 2027-31   IMF World Economic Outlook (DataMapper API):
+#                                                 EAFE countries GDP-weighted; emerging & developing group
+#
+# Every value comes back with its source URL, the "as of" date the page states, and
+# a status: OK, FAILED (with the reason) or OUT_OF_RANGE (parsed but implausible).
+# Web pages change layout without notice; a parser that breaks reports FAILED rather
+# than guessing. `refresh()` writes config/market_inputs_fetched.yaml and keeps the
+# previous good value, marked stale, for anything that could not be fetched.
 
 import re
 import statistics
@@ -54,8 +52,7 @@ URLS = {
 }
 
 
-# ------------------------------------------------------------------ helpers
-
+# Helpers
 def _get(url):
     r = requests.get(url, headers=HEADERS, timeout=40)
     r.raise_for_status()
@@ -98,11 +95,10 @@ def _failed(source, err):
             "reason": f"{type(err).__name__}: {err}"[:300]}
 
 
-# ------------------------------------------------------------------ sources
-
+# Sources
 def fetch_multpl():
-    """US CAPE and dividend yield. The page shows e.g. '4:00 PM EDT, Fri Oct 16'
-    without a year, so the year is today's (or last year's if that date is ahead)."""
+    # US CAPE and dividend yield. The page shows e.g. '4:00 PM EDT, Fri Oct 16'
+    # without a year, so the year is today's (or last year's if that date is ahead).
     out = {}
     for field, key, label in [("cape", "multpl_cape", "Current Shiller PE Ratio"),
                               ("dividend_yield_pct", "multpl_yield", "Current Yield")]:
@@ -122,8 +118,8 @@ def fetch_multpl():
 
 
 def fetch_siblis(region):
-    """CAPE for 'Global ex-U.S.' or 'Emerging markets', plus a region-specific
-    normal CAPE = CAPE x (10-year median trailing P/E / current trailing P/E)."""
+    # CAPE for 'Global ex-U.S.' or 'Emerging markets', plus a region-specific
+    # normal CAPE = CAPE x (10-year median trailing P/E / current trailing P/E).
     key = "siblis_ex_us" if region == "Global ex-U.S." else "siblis_em"
     url = URLS[key]
     out = {}
@@ -158,8 +154,8 @@ def fetch_siblis(region):
 
 
 def fetch_ishares(key):
-    """Dividend yield ≈ fund's 12-month trailing yield + expense ratio
-    (fund payouts are net of the fee)."""
+    # Dividend yield ~ fund's 12-month trailing yield + expense ratio
+    # (fund payouts are net of the fee).
     url = URLS[key]
     try:
         txt = _text(_get(url))
@@ -190,7 +186,7 @@ def fetch_nareit():
 
 
 def fetch_term_premium():
-    """Kim-Wright 10-year term premium (Federal Reserve Board), latest daily value."""
+    # Kim-Wright 10-year term premium (Federal Reserve Board), latest daily value.
     import os
     url = "https://api.stlouisfed.org/fred/series/observations"
     source = "FRED THREEFYTP10 (Kim-Wright 10-year term premium, Federal Reserve Board)"
@@ -210,9 +206,9 @@ def fetch_term_premium():
 
 
 def fetch_imf_growth():
-    """IMF WEO real GDP growth forecasts, average of 2027-2031:
-    developed ex-US = EAFE countries weighted by 2026 GDP in USD; EM = IMF
-    'emerging market and developing economies' group (OEMDC)."""
+    # IMF WEO real GDP growth forecasts, average of 2027-2031:
+    # developed ex-US = EAFE countries weighted by 2026 GDP in USD; EM = IMF
+    # 'emerging market and developing economies' group (OEMDC).
     base = "https://www.imf.org/external/datamapper/api/v1"
     source = "IMF World Economic Outlook via DataMapper API (NGDP_RPCH, NGDPD)"
     out = {}
@@ -238,10 +234,9 @@ def fetch_imf_growth():
     return out
 
 
-# ------------------------------------------------------------------ orchestration
-
+# Orchestration
 def fetch_all():
-    """Fetch everything. Returns {section: {field: record}} plus checks."""
+    # Fetch everything. Returns {section: {field: record}} plus checks.
     sections = {
         "us_large_cap": fetch_multpl(),
         "intl_developed": {**fetch_siblis("Global ex-U.S."), **fetch_ishares("ishares_efa")},
@@ -269,8 +264,8 @@ def fetch_all():
 
 
 def refresh(path=FETCHED_FILE):
-    """Fetch, keep the previous good value (marked stale) for anything that
-    failed, and write the fetched-inputs file. Returns the merged records."""
+    # Fetch, keep the previous good value (marked stale) for anything that
+    # failed, and write the fetched-inputs file. Returns the merged records.
     previous = yaml.safe_load(Path(path).read_text()) if Path(path).exists() else {}
     new = fetch_all()
     for section, fields in new.items():
