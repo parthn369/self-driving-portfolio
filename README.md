@@ -120,7 +120,7 @@ src/
   config/       IPS, asset definitions, method weights, tripwire thresholds
   analysis/     side studies: hold-out test, sensitivity, Black–Litterman, tactical tilts
   data/         download notebooks and data (raw + processed)
-presentation/   midterm and final slides (final_slides.pdf)
+presentation/   final presentation slides (final_slides.pdf)
 ```
 
 ## Reference
