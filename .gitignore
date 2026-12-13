@@ -23,3 +23,6 @@ ssrn-2803585.pdf
 
 # Speaker notes (kept locally, not published)
 presentation/*speaker_notes*
+
+# Final report is submitted separately, not kept in the repo
+report/
